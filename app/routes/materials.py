@@ -428,9 +428,9 @@ def api_generate():
                     j += 1
 
                 ends_with_colon = s.endswith(':')
-                is_header = s.startswith('#') or bool(re.match(r'^\d+[\.\)]\s+\S', s))
-                is_bold_title = bool(re.match(r'^\*{1,2}[^*]{2,}\*{0,2}:?\s*$', s))
-                is_problem = bool(re.match(r'^Задача\s+\d+', s, re.IGNORECASE))
+                is_header = s.startswith('#')
+                is_bold_title = bool(re.match(r'^\*{1,2}[^*]{2,}\*{0,2}:?\s*$', s)) and len(s) < 80
+                is_problem = bool(re.match(r'^Задача\s+\d+[:.]?\s*$', s, re.IGNORECASE))
                 is_section_like = is_header or is_bold_title or is_problem
 
                 next_is_bullet = False
@@ -440,28 +440,22 @@ def api_generate():
                 else:
                     nj_s = lines[j].strip()
                     next_is_bullet = bool(re.match(r'^(?:[-*•+]|\d+[\.\)])\s+', nj_s))
-                    next_is_header_or_end = (
-                        nj_s.startswith('#')
-                        or bool(re.match(r'^\d+[\.\)]\s+\S', nj_s))
-                        or bool(re.match(r'^Задача\s+\d+', nj_s, re.IGNORECASE))
-                        or (nj_s.endswith(':') and len(nj_s) < 100)
-                    )
+                    if nj_s.startswith('#'):
+                        cur_lvl = len(s) - len(s.lstrip('#')) if s.startswith('#') else 99
+                        nxt_lvl = len(nj_s) - len(nj_s.lstrip('#'))
+                        next_is_header_or_end = (nxt_lvl <= cur_lvl)
+                    else:
+                        next_is_header_or_end = False
 
                 title = re.sub(r'^#+\s*', '', s)
-                title = re.sub(r'^\d+[\.\)]\s*', '', title)
                 title = re.sub(r'\*+', '', title).rstrip(':').strip()
 
                 if not title or len(title) < 2:
                     i += 1
                     continue
 
-                is_empty_colon = ends_with_colon and not next_is_bullet and (next_is_header_or_end or blank_count >= 1)
-                is_empty_section = is_section_like and (blank_count >= 2 or next_is_header_or_end)
-                if ends_with_colon and not next_is_bullet and not is_empty_colon:
-                    if j < len(lines):
-                        nj_s2 = lines[j].strip()
-                        if nj_s2.startswith('#') or bool(re.match(r'^Задача\s+\d+', nj_s2, re.IGNORECASE)):
-                            is_empty_colon = True
+                is_empty_colon = ends_with_colon and len(s) < 80 and not next_is_bullet and next_is_header_or_end
+                is_empty_section = is_section_like and next_is_header_or_end
 
                 if is_empty_colon or is_empty_section:
                     result.append((i, title, s))
