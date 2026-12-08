@@ -4,7 +4,6 @@
 
 <div style="max-width:500px; margin:40px auto; text-align:center;">
 
-    <!-- ── Стан: очікування (waiting) ────────────────────────────────── -->
     <div id="state-waiting" {% if session.status != 'waiting' %}style="display:none;"{% endif %}>
         <div style="font-size:60px; margin-bottom:16px;" class="anim-bounce">⏳</div>
         <h2 style="color:#1e3a8a; font-size:22px; font-weight:800; margin-bottom:8px;">
@@ -37,9 +36,8 @@
         </p>
     </div>
 
-    <!-- ── Стан: тест запущено (active) ──────────────────────────────── -->
     <div id="state-active" {% if session.status != 'active' %}style="display:none;"{% endif %}>
-        <div style="font-size:60px; margin-bottom:16px;">🚀</div>
+        <div style="margin-bottom:16px;color:var(--primary);">{{ icons.icon('rocket', 'icon icon-lg') }}</div>
         <h2 style="color:#059669; font-size:24px; font-weight:800; margin-bottom:8px;">
             Тест розпочато!
         </h2>
@@ -49,7 +47,7 @@
         <a href="{{ url_for('session.begin_test', session_id=session.id) }}"
            class="btn btn-primary"
            style="width:100%; padding:15px; font-size:18px; font-weight:800;
-                  background:linear-gradient(135deg,#059669,#10b981); border:none;
+                  background:var(--primary); border:1.5px solid var(--primary);
                   border-radius:10px; display:flex; justify-content:center; gap:8px;">
             ▶️ Розпочати тест
         </a>
@@ -58,9 +56,8 @@
         </p>
     </div>
 
-    <!-- ── Стан: сесія закрита ────────────────────────────────────────── -->
     <div id="state-closed" {% if session.status != 'closed' %}style="display:none;"{% endif %}>
-        <div style="font-size:60px; margin-bottom:16px;">✅</div>
+        <div style="margin-bottom:16px;color:var(--primary);">{{ icons.icon('check-circle', 'icon icon-lg') }}</div>
         <h2 style="color:#374151; font-size:22px; font-weight:800; margin-bottom:8px;">
             Сесія завершена
         </h2>
@@ -103,20 +100,17 @@ async function pollStatus() {
             document.getElementById('state-active').style.display  = data.status === 'active'  ? 'block' : 'none';
             document.getElementById('state-closed').style.display  = data.status === 'closed'  ? 'block' : 'none';
 
-            // Якщо тест запущено — ефект переходу
             if (data.status === 'active') {
                 navigator.vibrate && navigator.vibrate([100, 50, 200]);
             }
         }
 
-        // Оновлюємо лічильник учасників
         const countEl = document.getElementById('waiting-count');
         if (countEl) countEl.innerText = data.count;
 
     } catch(e) {}
 }
 
-// Polling тільки поки сесія не закрита
 if (currentStatus !== 'closed') {
     setInterval(pollStatus, 3000);
 }

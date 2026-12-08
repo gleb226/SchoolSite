@@ -50,7 +50,6 @@ def stats():
 @login_required
 def get_grades(student_id):
     user = g.current_user
-    # Students can only see their own grades; staff can see all
     if user['role'] == 'student' and user['id'] != student_id:
         return jsonify({'error': 'Доступ заборонено'}), 403
     if user['role'] == 'parent':
@@ -129,7 +128,7 @@ def log_cheat_event(test_id):
     data = request.get_json() or {}
     attempt_id = data.get('attempt_id')
     reason = sanitize_input(data.get('reason', 'Вихід з вікна тестування'), 200)
-    duration_seconds = float(data.get('duration_seconds', 0) or 0)  # seconds the tab was hidden
+    duration_seconds = float(data.get('duration_seconds', 0) or 0)
 
     db = get_db()
     is_staff = user and user['role'] in ('admin', 'principal', 'vice_principal', 'teacher')
@@ -171,9 +170,7 @@ def log_cheat_event(test_id):
 
     attempt = dict(attempt)
 
-    # Check if anticheat is disabled for this student or globally for session
     anticheat_disabled = False
-    # Check per-student disable
     if user:
         part_row = db.execute(
             """SELECT tsp.anticheat_disabled FROM test_session_participants tsp
@@ -192,7 +189,6 @@ def log_cheat_event(test_id):
         ).fetchone()
     if part_row and part_row['anticheat_disabled']:
         anticheat_disabled = True
-    # Check global session disable
     if not anticheat_disabled:
         sess_row = db.execute(
             "SELECT anticheat_disabled FROM test_sessions WHERE test_id=? AND status != 'closed' ORDER BY created_at DESC LIMIT 1",
@@ -209,14 +205,12 @@ def log_cheat_event(test_id):
     log_entry = f"[{now_str}] {reason} | тривалість: {duration_seconds:.1f}с\n"
     cheat_log = (attempt.get('cheat_log') or '') + log_entry
 
-    # Always update stats
     db.execute(
         'UPDATE test_attempts SET cheat_attempts=?, cheat_log=?, exit_count=?, exit_duration_seconds=? WHERE id=?',
         (current_cheats, cheat_log, current_exit_count, current_exit_duration, attempt_id)
     )
     db.commit()
 
-    # If anticheat disabled — just log, never disqualify
     if anticheat_disabled:
         return jsonify({
             'cheat_attempts': current_cheats,
@@ -225,7 +219,6 @@ def log_cheat_event(test_id):
             'message': 'Зафіксовано (античіт вимкнено вчителем)'
         })
 
-    # будь-який вихід = негайна дискваліфікація
     db.execute(
         'UPDATE test_attempts SET is_disqualified=1, status="disqualified", score=0, finished_at=CURRENT_TIMESTAMP WHERE id=?',
         (attempt_id,)
@@ -266,7 +259,6 @@ def submit_test(test_id):
             body, status = access_error
             return jsonify(body), status
     else:
-        # Guest student
         guest_name = flask_session.get('guest_name')
         if not guest_name:
             return jsonify({'error': 'Unauthorized'}), 401
@@ -304,7 +296,6 @@ def submit_test(test_id):
         db.commit()
         return jsonify({'disqualified': True, 'message': 'Вас дискваліфіковано за порушення'})
 
-    # Score answers
     score = 0
     for q in questions:
         q = dict(q)
@@ -352,7 +343,6 @@ def submit_test(test_id):
         )
     db.commit()
 
-    # Auto AI-grade text answers for practice tests
     if test and test['is_practice']:
         try:
             from app.ai import grade_text_answer
@@ -389,9 +379,8 @@ def submit_test(test_id):
             db.commit()
         except Exception as ai_err:
             logger.warning(f"Auto AI grading failed for attempt {attempt_id}: {ai_err}")
-            db.commit()  # commit what we have anyway
+            db.commit()
 
-    # Notify parents if grade would be low
     pct = (score / max_score * 100) if max_score > 0 else 0
     return jsonify({'score': score, 'max_score': max_score, 'percentage': round(pct, 1)})
 
@@ -438,7 +427,6 @@ def ai_grade_text_answers(test_id):
     if not attempt:
         return jsonify({'error': 'Спробу не знайдено'}), 404
 
-    # Fetch text answers without AI score yet
     answers = db.execute(
         """SELECT sa.*, q.question_text, q.explanation, q.points, q.id as qid
            FROM student_answers sa
@@ -473,7 +461,6 @@ def ai_grade_text_answers(test_id):
             'confidence': graded['confidence']
         })
 
-    # Recalculate total score including AI scores for text questions
     auto_score = db.execute(
         """SELECT COALESCE(SUM(
              CASE WHEN q.question_type = 'text' THEN COALESCE(sa.teacher_score, sa.ai_score, 0)
@@ -485,10 +472,8 @@ def ai_grade_text_answers(test_id):
         (attempt_id,)
     ).fetchone()['s']
 
-    # Update attempt score
     current = dict(db.execute('SELECT * FROM test_attempts WHERE id=?', (attempt_id,)).fetchone())
     new_score = (current.get('score') or 0) + auto_score
-    # Recalculate from scratch for accuracy
     total_score = db.execute(
         """SELECT COALESCE(SUM(
              CASE
@@ -540,11 +525,9 @@ def set_teacher_score(test_id):
 
     db.execute('UPDATE student_answers SET teacher_score=? WHERE id=?', (score, answer_id))
 
-    # Recalculate attempt total score
     attempt_id = answer['attempt_id'] if 'attempt_id' in answer else db.execute(
         'SELECT attempt_id FROM student_answers WHERE id=?', (answer_id,)).fetchone()['attempt_id']
 
-    # Sum: auto-scored (single/multiple) + teacher/ai score for text
     rows = db.execute(
         """SELECT q.question_type, q.points, sa.selected_option_id,
                   COALESCE(sa.teacher_score, sa.ai_score) as text_score
@@ -554,15 +537,12 @@ def set_teacher_score(test_id):
         (attempt_id,)
     ).fetchall()
 
-    # For single/multiple we recalculate from answer_options
     total = 0.0
     for row in rows:
         row = dict(row)
         if row['question_type'] == 'text':
             total += float(row['text_score'] or 0)
-        # single/multiple scored already in submit_test, don't re-sum here
 
-    # Get the existing non-text score
     existing_non_text = db.execute(
         """SELECT COALESCE(SUM(q.points), 0) as s
            FROM student_answers sa
@@ -585,7 +565,7 @@ def set_teacher_score(test_id):
 def toggle_anticheat(session_id):
     """Teacher toggles anticheat: globally for session or for specific student."""
     data = request.get_json() or {}
-    student_id = data.get('student_id')  # None = global
+    student_id = data.get('student_id')
     disabled = bool(data.get('disabled', False))
 
     db = get_db()
@@ -631,8 +611,6 @@ def restore_student(session_id):
     if user['role'] == 'teacher' and int(sess['teacher_id']) != int(user['id']):
         return jsonify({'error': 'Forbidden'}), 403
 
-    # Find the disqualified attempt: first try via session_participants (newer),
-    # then fall back to direct lookup by student+test (for older data)
     attempt = db.execute(
         """SELECT ta.* FROM test_attempts ta
            JOIN test_session_participants tsp ON tsp.attempt_id = ta.id
@@ -643,7 +621,6 @@ def restore_student(session_id):
     ).fetchone()
 
     if not attempt:
-        # Fallback: find by test_id + student_id directly
         attempt = db.execute(
             """SELECT * FROM test_attempts
                WHERE test_id = ? AND student_id = ? AND status = 'disqualified'

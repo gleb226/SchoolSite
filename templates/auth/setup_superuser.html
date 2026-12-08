@@ -4,7 +4,7 @@
 <div style="max-width:460px;margin:60px auto;padding:0 15px;">
     <div class="card" style="padding:32px;">
         <div style="text-align:center;margin-bottom:24px;">
-            <div style="font-size:48px;margin-bottom:8px;">⚡</div>
+            <div style="margin-bottom:8px;color:var(--primary);">{{ icons.icon('zap', 'icon icon-lg') }}</div>
             <h1 style="font-size:20px;font-weight:800;margin:0 0 6px 0;">Створення Superuser</h1>
             <p style="color:var(--text-muted);font-size:13px;margin:0;">
                 Акаунт з повним доступом до всіх функцій системи.<br>
@@ -14,7 +14,7 @@
 
         {% if success %}
         <div style="background:#d1fae5;border:1px solid #a7f3d0;border-radius:8px;padding:14px;margin-bottom:16px;color:#065f46;font-weight:600;">
-            ✅ {{ success }}
+            {{ icons.icon('check-circle') }} {{ success }}
             <div style="margin-top:10px;">
                 <a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="width:100%;display:block;text-align:center;">
                     Увійти →
@@ -36,7 +36,7 @@
             {% if setup_token_required %}
             <div style="margin-bottom:14px;">
                 <label style="display:block;font-size:13px;font-weight:600;margin-bottom:5px;">
-                    🔑 Код розробника (DEV_SETUP_TOKEN)
+                    {{ icons.icon('key') }} Код розробника (DEV_SETUP_TOKEN)
                 </label>
                 <input type="password" name="setup_token" required
                        style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text-main);">
@@ -74,7 +74,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;font-size:15px;font-weight:600;">
-                ⚡ Створити Superuser
+                {{ icons.icon('zap') }} Створити Superuser
             </button>
         </form>
         {% endif %}

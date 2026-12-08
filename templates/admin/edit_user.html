@@ -25,7 +25,7 @@
 </div>
 
 <div class="dashboard-grid">
-    <!-- Підтвердження або відхилення -->
+    
     <div class="dashboard-card">
         <h3>1. Підтвердження акаунту</h3>
         <form method="POST" style="margin-bottom: 15px;">
@@ -45,7 +45,6 @@
         </form>
     </div>
 
-    <!-- Зміна ролі -->
     <div class="dashboard-card">
         <h3>2. Зміна ролі</h3>
         <form method="POST">
@@ -63,14 +62,13 @@
                     <option value="school_president" {% if user_obj.role == 'school_president' %}selected{% endif %}>Президент школи</option>
                     <option value="vice_principal" {% if user_obj.role == 'vice_principal' %}selected{% endif %}>Завуч</option>
                     <option value="principal" {% if user_obj.role == 'principal' %}selected{% endif %}>Директор</option>
-                    <option value="superuser" {% if user_obj.role == 'superuser' %}selected{% endif %}>⚡ Superuser</option>
+                    <option value="superuser" {% if user_obj.role == 'superuser' %}selected{% endif %}>Superuser</option>
                 </select>
             </div>
             <button type="submit" class="btn btn-primary">Зберегти роль</button>
         </form>
     </div>
 
-    <!-- Призначення класу (для учнів) -->
     {% if user_obj.role in ('student', 'class_president') %}
     <div class="dashboard-card">
         <h3>3. Призначити учня до класу</h3>
@@ -91,7 +89,6 @@
         </form>
     </div>
 
-    <!-- Прив'язка батьків (для учня) -->
     <div class="dashboard-card">
         <h3>Прив'язати батьків до учня</h3>
         {% if linked_parents %}
@@ -123,7 +120,6 @@
     </div>
     {% endif %}
 
-    <!-- Прив'язка учня (для батьків) -->
     {% if user_obj.role == 'parent' %}
     <div class="dashboard-card">
         <h3>Прив'язані діти (учні)</h3>
@@ -163,7 +159,6 @@
     </div>
     {% endif %}
 
-    <!-- Керування 2FA -->
     <div class="dashboard-card">
         <h3>4. Керування 2FA</h3>
         <form method="POST">

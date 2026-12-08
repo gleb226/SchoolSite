@@ -2,20 +2,20 @@
 {% block title %}{{ test.title }} — Тестування{% endblock %}
 
 {% block head %}
-<!-- Samsung/Android: забороняємо масштабування та жест-навігацію -->
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>
-/* ── Глобальне блокування виділення + Circle to Search ────────── */
+
 body.test-mode, body.test-mode *{
     user-select:none!important;
     -webkit-user-select:none!important;
     -moz-user-select:none!important;
-    /* Блокує Circle to Search, long-press Google Lens */
+    
     -webkit-touch-callout:none!important;
-    /* Забороняємо будь-який touch-gesture крім вертикального скролу */
+    
     touch-action:pan-y!important;
 }
-/* Текстові поля — дозволяємо введення */
+
 body.test-mode input[type="text"],
 body.test-mode textarea {
     user-select:text!important;
@@ -24,11 +24,9 @@ body.test-mode textarea {
     -webkit-touch-callout:default!important;
 }
 
-/* ── Samsung: safe-area для notch та навігаційної панелі ── */
 html { padding-top: env(safe-area-inset-top,0px); }
 body { padding-bottom: env(safe-area-inset-bottom,0px); }
 
-/* Дозволяємо нормальну взаємодію з варіантами відповідей на тачскрінах */
 .option-item {
     -webkit-user-select: none !important;
     user-select: none !important;
@@ -44,12 +42,11 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
     touch-action: manipulation !important;
 }
 
-/* ── Блокування @media print (скріншот через меню) ─────────────── */
 @media print {
     body * { visibility: hidden !important; filter: blur(20px) !important; }
     body::after {
         visibility: visible !important;
-        content: "📵 Скріншот заборонено під час тестування";
+        content: "Скріншот заборонено під час тестування";
         display: block;
         font-size: 22px;
         color: #dc2626;
@@ -59,7 +56,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
     }
 }
 
-/* ── Blur-overlay для скріншотів (JS вмикає) ──────────────────── */
 #screenshot-blur {
     display: none;
     position: fixed;
@@ -76,15 +72,13 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
     flex-direction: column;
     gap: 12px;
 }
-/* Blur контенту поки overlay активний */
+
 #test-root.blurred > *:not(#screenshot-blur):not(#cheat-modal):not(#fs-gate) {
     filter: blur(18px);
     pointer-events: none;
     user-select: none;
 }
 
-
-/* ── Фіксована шапка тесту ────────────────────────────────────── */
 .test-topbar{
     position:sticky;
     top:0;
@@ -139,7 +133,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 }
 .cheat-badge.has-events{ background:#7f1d1d; color:#fca5a5; }
 
-/* ── Картка питання ──────────────────────────────────────────── */
 .question-block{
     background:#fff;
     border:1px solid #e2e8f0;
@@ -202,13 +195,12 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 }
 .text-answer-input:focus{ border-color:#6366f1; box-shadow:0 0 0 3px rgba(99,102,241,.1); }
 
-/* ── Кнопка надіслати ─────────────────────────────────────────── */
 .submit-area{
     padding:20px 0 40px;
     text-align:center;
 }
 .btn-submit-test{
-    background:linear-gradient(135deg,#1e3a8a,#3b82f6);
+    background:var(--primary);
     color:#fff;
     font-size:17px;
     font-weight:700;
@@ -223,7 +215,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 }
 .btn-submit-test:active{ transform:scale(.97); }
 
-/* ── Fullscreen gate ──────────────────────────────────────────── */
 #fs-gate{
     position:fixed; inset:0;
     background:rgba(15,23,42,.97);
@@ -254,7 +245,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 }
 .gate-rules li{ margin-bottom:4px; }
 
-/* ── Модал: порушення / дискваліфікація ───────────────────────── */
 #cheat-modal{
     display:none;
     position:fixed; inset:0;
@@ -276,7 +266,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 .cheat-modal-card h2{ font-size:20px; margin:10px 0 8px; }
 .cheat-modal-card p{ font-size:14px; color:#fde68a; margin:6px 0; }
 
-/* ── Адаптивність ─────────────────────────────────────────────── */
 @media(max-width:640px){
     .test-topbar{ padding:8px 12px; border-radius:0; margin-bottom:12px; }
     .test-topbar-title{ font-size:13px; }
@@ -290,7 +279,7 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 }
 @media(max-width:380px){
     .test-topbar-right{ gap:7px; }
-    .cheat-badge{ display:none; } /* hide on very small */
+    .cheat-badge{ display:none; } 
     .timer-badge{ font-size:15px; }
 }
 </style>
@@ -301,23 +290,21 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 
 {% if is_staff_preview %}
 <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:8px;padding:10px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-    <span style="color:#92400e;font-weight:600;">⚠️ Режим перегляду вчителя — античіт не активний</span>
+    <span style="color:#92400e;font-weight:600;">{{ icons.icon('alert-triangle') }} Режим перегляду вчителя — античіт не активний</span>
     <a href="{{ url_for('tests.preview_test', test_id=test.id) }}" style="color:#b45309;font-size:13px;">← Без античіту</a>
 </div>
 {% endif %}
 
-<!-- ══ SCREENSHOT BLUR OVERLAY ════════════════════════════════════ -->
 <div id="screenshot-blur">
-    <div style="font-size:52px;">📵</div>
+    <div style="color:var(--danger);margin-bottom:8px;">{{ icons.icon('ban', 'icon icon-lg') }}</div>
     <div>Скріншот заборонено під час тестування</div>
     <div style="font-size:13px;color:#94a3b8;margin-top:4px;">Вчитель отримає сповіщення</div>
 </div>
 
-<!-- ══ FULLSCREEN GATE ════════════════════════════════════════════ -->
 {% if not is_staff_preview %}
 <div id="fs-gate">
     <div class="gate-card">
-        <div style="font-size:44px;">🔒</div>
+        <div style="color:var(--primary);margin-bottom:8px;">{{ icons.icon('lock', 'icon icon-lg') }}</div>
         <h2>Захищений режим тестування</h2>
         <p style="color:#94a3b8;font-size:13px;">Академічна доброчесність — Ужгородський ліцей №3</p>
         <ul class="gate-rules">
@@ -325,7 +312,7 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
             <li>Заборонено виходити з вікна, перемикати вкладки</li>
             <li>Копіювання та вставка заблоковані</li>
             <li><strong style="color:#f87171;">При першому виході — тест негайно закривається!</strong></li>
-            <li style="color:#fbbf24;">🚫 Picture-in-Picture (плаваюче вікно) заборонено — детектується автоматично</li>
+            <li style="color:#fbbf24;">{{ icons.icon('ban') }} Picture-in-Picture (плаваюче вікно) заборонено — детектується автоматично</li>
             <li style="color:#86efac;">Короткий вихід (&lt;3 с) через мережевий лаг — тільки попередження</li>
         </ul>
         <button id="gate-btn" class="btn btn-primary"
@@ -336,17 +323,15 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 </div>
 {% endif %}
 
-<!-- ══ МОДАЛ ПОРУШЕННЯ ════════════════════════════════════════════ -->
 <div id="cheat-modal">
     <div id="cheat-modal-card" class="cheat-modal-card disq">
-        <div id="cheat-icon" style="font-size:44px;">🚫</div>
+        <div id="cheat-icon" style="color:var(--danger);margin-bottom:8px;">{{ icons.icon('ban', 'icon icon-lg') }}</div>
         <h2 id="cheat-title">Тест закрито!</h2>
         <p id="cheat-desc">Зафіксовано вихід з тесту. Вашу роботу анульовано.</p>
         <p id="cheat-stats" style="font-size:13px;color:#fbbf24;"></p>
     </div>
 </div>
 
-<!-- ══ ШАПКА ТЕСТУ ════════════════════════════════════════════════ -->
 <div class="test-topbar">
     <div class="test-topbar-title">{{ test.title }}</div>
     <div class="test-topbar-right">
@@ -355,7 +340,6 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
     </div>
 </div>
 
-<!-- ══ ПИТАННЯ ═══════════════════════════════════════════════════ -->
 <form id="test-form">
 {% for q in questions %}
 <div class="question-block" data-qid="{{ q.id }}">
@@ -390,12 +374,12 @@ body { padding-bottom: env(safe-area-inset-bottom,0px); }
 
 <div class="submit-area">
     <button type="button" id="submit-btn" class="btn-submit-test">
-        ✓ Надіслати роботу
+        {{ icons.icon('check') }} Надіслати роботу
     </button>
 </div>
 </form>
 
-</div><!-- #test-root -->
+</div>
 
 <script>
 const TEST_ID     = {{ test.id }};
@@ -408,13 +392,12 @@ const GUEST_NAME  = {{ (guest_name or '')|tojson }};
 let started       = false;
 let submitted     = false;
 let exitCount     = 0;
-let exitStart     = 0;       // timestamp when tab/window left
+let exitStart     = 0;
 let totalExitSec  = 0;
 let _blurTimer    = null;
 
 document.body.classList.add('test-mode');
 
-/* ── Підсвічення обраних варіантів ──────────────────────────── */
 document.querySelectorAll('.option-item input').forEach(inp => {
     inp.addEventListener('change', () => {
         const group = inp.name;
@@ -427,7 +410,6 @@ document.querySelectorAll('.option-item input').forEach(inp => {
     });
 });
 
-/* ── Fullscreen ─────────────────────────────────────────────── */
 function requestFS() {
     const el = document.documentElement;
     return (el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen || (() => Promise.resolve())).call(el);
@@ -439,17 +421,16 @@ function exitFS() {
 if (!IS_PREVIEW) {
     document.getElementById('gate-btn').addEventListener('click', async () => {
         try { await requestFS(); } catch(e) {}
-        // Перевіряємо, що fullscreen справді увімкнувся
+
         setTimeout(() => {
             if (!verifyFullscreen()) {
-                // Fullscreen не вдалося — показуємо попередження але всеодно пускаємо
-                // (деякі браузери блокують fullscreen без user gesture)
+
                 document.getElementById('fs-gate').querySelector('.gate-card').insertAdjacentHTML('beforeend',
-                    '<p style="color:#fbbf24;font-size:12px;margin-top:8px;">⚠️ Не вдалося увімкнути повний екран. Будьте уважні — вихід з вікна буде зафіксовано.</p>');
+                    '<p style="color:#fbbf24;font-size:12px;margin-top:8px;">Не вдалося увімкнути повний екран. Будьте уважні — вихід з вікна буде зафіксовано.</p>');
             }
         }, 300);
         document.getElementById('fs-gate').style.display = 'none';
-        // Push two states so Back button has something to intercept
+
         history.replaceState({ testPage: true }, '', window.location.href);
         history.pushState({ testPage: true }, '', window.location.href);
         started = true;
@@ -457,9 +438,6 @@ if (!IS_PREVIEW) {
     });
 }
 
-/* ────────────────────────────────────────────────────────────────
-   АНТИЧІТ: реєстрація виходу — будь-який вихід = дискваліфікація
-   ────────────────────────────────────────────────────────────── */
 async function registerExit(reason, durationSec) {
     if (!started || submitted) return;
 
@@ -467,10 +445,8 @@ async function registerExit(reason, durationSec) {
     totalExitSec += durationSec;
     updateExitBadge();
 
-    // Показуємо дискваліфікацію одразу, не чекаючи відповіді сервера
     showDisqualified();
 
-    // Надсилаємо на сервер у фоні (для логу)
     try {
         await fetch(`/api/test/${TEST_ID}/cheat-event`, {
             method: 'POST',
@@ -481,7 +457,7 @@ async function registerExit(reason, durationSec) {
                 duration_seconds: durationSec
             })
         });
-    } catch(e) { /* ігноруємо мережеву помилку */ }
+    } catch(e) {  }
 }
 
 function updateExitBadge() {
@@ -494,7 +470,7 @@ function updateExitBadge() {
 }
 
 function showDisqualified() {
-    if (submitted) return; // не показувати двічі
+    if (submitted) return;
     submitted = true;
     clearTimeout(_blurTimer);
     _blurTimer = null;
@@ -505,28 +481,17 @@ function showDisqualified() {
     setTimeout(() => { window.location.href = `/tests/results/${TEST_ID}`; }, 3000);
 }
 
-/* ────────────────────────────────────────────────────────────────
-   КНОПКА «НАЗАД» — головна проблема
-   Після старту тесту у стеку є два однакових URL (replaceState + pushState).
-   При натисканні «Назад» браузер робить popstate — ми одразу:
-   1. пушимо стан назад (залишаємось на сторінці)
-   2. фіксуємо вихід з тривалістю 5с (гарантовано > 3с → дискваліфікація)
-   ────────────────────────────────────────────────────────────── */
 window.addEventListener('popstate', (e) => {
     if (!started || submitted) {
-        // Тест ще не почався — просто блокуємо навігацію
+
         history.pushState({ testPage: true }, '', window.location.href);
         return;
     }
-    // Тест активний — блокуємо навігацію і реєструємо як вихід
+
     history.pushState({ testPage: true }, '', window.location.href);
     registerExit('натискання кнопки «Назад»', 5.0);
 });
 
-/* ────────────────────────────────────────────────────────────────
-   visibilitychange — вкладка прихована / повернулась
-   Будь-який вихід = дискваліфікація (скріншот, Alt+Tab, все).
-   ────────────────────────────────────────────────────────────── */
 document.addEventListener('visibilitychange', () => {
     if (!started || submitted) return;
 
@@ -541,25 +506,22 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
-/* ── Fullscreen exit — вихід = дискваліфікація ──────────────── */
 function onFSChange() {
     if (!started || submitted) return;
     const full = !!(document.fullscreenElement || document.webkitFullscreenElement ||
                     document.mozFullScreenElement || document.msFullscreenElement);
     if (!full) {
-        // Вийшов з fullscreen (Esc, кнопка Назад на Android, свайп вниз)
+
         registerExit('вихід з повноекранного режиму', 5.0);
     }
 }
 document.addEventListener('fullscreenchange', onFSChange);
 document.addEventListener('webkitfullscreenchange', onFSChange);
 
-/* ── window blur / focus (Alt+Tab, інша програма) ──────────── */
 window.addEventListener('blur', () => {
     if (!started || submitted || exitStart > 0) return;
     exitStart = Date.now();
-    // Якщо через 1с фокус не повернувся — дискваліфікація
-    // (не чекаємо на focus, бо учень міг не повертатись)
+
     _blurTimer = setTimeout(() => {
         if (!submitted && exitStart > 0) {
             const dur = (Date.now() - exitStart) / 1000;
@@ -577,7 +539,6 @@ window.addEventListener('focus', () => {
     registerExit('перехід в інше вікно', dur);
 });
 
-/* ── beforeunload ───────────────────────────────────────────── */
 window.addEventListener('beforeunload', e => {
     if (started && !submitted) {
         const dur = exitStart > 0 ? (Date.now() - exitStart) / 1000 : 5.0;
@@ -592,7 +553,6 @@ window.addEventListener('beforeunload', e => {
     }
 });
 
-/* ── Клавіатурні заборони ────────────────────────────────────── */
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); return false; }
     if (e.key === 'F12') { e.preventDefault(); return false; }
@@ -601,14 +561,14 @@ document.addEventListener('keydown', e => {
         e.preventDefault();
         return false;
     }
-    // PrintScreen: показуємо blur і логуємо (не дискваліфікуємо — лише попередження)
+
     if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
         e.preventDefault();
         showScreenshotBlur();
         registerExit('спроба скріншоту клавішею PrintScreen', 0.1);
         return false;
     }
-    // Win+Shift+S (Snipping Tool) — Shift+Meta+S на деяких клавіатурах
+
     if (e.shiftKey && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         showScreenshotBlur();
@@ -617,35 +577,21 @@ document.addEventListener('keydown', e => {
     }
 }, true);
 
-/* ────────────────────────────────────────────────────────────────
-   PICTURE-IN-PICTURE (PiP) БЛОКУВАННЯ
-   Плаваюче вікно (картинка в картинці) — найпростіший спосіб списати:
-   учень відкриває відео/зображення з відповідями в іншому додатку,
-   переводить його в PiP режим, і воно висить поверх тесту.
-   Випадки:
-   1. PiP на ЦІЙ сторінці — блокуємо API
-   2. PiP з ІНШОГО додатку — не забирає фокус, blur не спрацьовує
-      Тому: опитування document.hasFocus() + перевірка pictureInPictureElement
-   ────────────────────────────────────────────────────────────── */
-
-// 1. Блокуємо PiP API на цій сторінці повністю
 try {
     if (HTMLVideoElement && HTMLVideoElement.prototype.requestPictureInPicture) {
         HTMLVideoElement.prototype.requestPictureInPicture = function() {
             throw new Error('PiP disabled during test');
         };
     }
-    // Встановлюємо disablePictureInPicture для всіх відео на сторінці
+
     document.querySelectorAll('video').forEach(v => v.disablePictureInPicture = true);
 } catch(e) {}
 
-// 2. Слухаємо подію enterpictureinpicture (на будь-якому відео)
 document.addEventListener('enterpictureinpicture', () => {
     if (!started || submitted) return;
     registerExit('увімкнення Picture-in-Picture', 5.0);
 });
 
-// 3. Перевіряємо media query: чи сторінка сама в PiP режимі
 if (window.matchMedia && window.matchMedia('(display-mode: picture-in-picture)')) {
     window.matchMedia('(display-mode: picture-in-picture)').addEventListener('change', (e) => {
         if (e.matches && started && !submitted) {
@@ -654,31 +600,27 @@ if (window.matchMedia && window.matchMedia('(display-mode: picture-in-picture)')
     });
 }
 
-// 4. ОПИТУВАННЯ: захист від зовнішнього PiP
 let _focusPollPrev = true;
 let _pipPollActive = false;
 setInterval(() => {
     if (!started || submitted) return;
 
-    // Перевірка PiP на цій сторінці
     if (document.pictureInPictureElement) {
         registerExit('Picture-in-Picture вікно активне', 5.0);
         return;
     }
 }, 1500);
 
-/* ── Реальна перевірка fullscreen після запуску ──────────────── */
 function verifyFullscreen() {
     const full = !!(document.fullscreenElement || document.webkitFullscreenElement ||
                     document.mozFullScreenElement || document.msFullscreenElement);
     return full;
 }
 
-// Перевіряємо fullscreen кожні 4с (якщо раптом вийшов без події)
 setInterval(() => {
     if (!started || submitted || IS_PREVIEW) return;
     if (!verifyFullscreen()) {
-        // На смартфонах fullscreen часто не підтримується повністю
+
         if (window.innerWidth > 768) {
             registerExit('вихід з повноекранного режиму (перевірка)', 5.0);
         }
@@ -689,7 +631,6 @@ document.addEventListener('contextmenu', e => e.preventDefault(), true);
 document.addEventListener('copy', e => e.preventDefault(), true);
 document.addEventListener('cut', e => e.preventDefault(), true);
 
-/* ── Circle to Search / Google Lens: блокуємо long-press ────── */
 let _lpTimer = null;
 document.addEventListener('touchstart', e => {
     if (e.touches.length > 1) { e.preventDefault(); return; }
@@ -698,11 +639,6 @@ document.addEventListener('touchstart', e => {
 document.addEventListener('touchend',  () => { clearTimeout(_lpTimer); _lpTimer = null; }, { passive: true });
 document.addEventListener('touchmove', () => { clearTimeout(_lpTimer); _lpTimer = null; }, { passive: true });
 
-/* ────────────────────────────────────────────────────────────────
-   SCREENSHOT BLUR OVERLAY
-   При виявленні скріншоту — ховаємо контент на 3 секунди.
-   Блюримо весь #test-root через CSS клас.
-   ────────────────────────────────────────────────────────────── */
 const _ssBlur = document.getElementById('screenshot-blur');
 let _ssTimer = null;
 function showScreenshotBlur() {
@@ -716,7 +652,6 @@ function showScreenshotBlur() {
     }, 3000);
 }
 
-/* ── Samsung: lock navigation gestures ───────────────────────── */
 window.addEventListener('touchstart', e => {
     const y = e.touches[0].clientY;
     if (y > window.innerHeight - 40 && started && !submitted) {
@@ -724,7 +659,6 @@ window.addEventListener('touchstart', e => {
     }
 }, { passive: false });
 
-/* ── Таймер ─────────────────────────────────────────────────── */
 let secondsLeft = TIME_LIMIT * 60;
 
 function startTimer() { tick(); }
@@ -756,12 +690,11 @@ if (IS_PREVIEW) {
     started = true;
     startTimer();
 } else {
-    // Ініціалізуємо history до старту теж щоб Back не пускав назад
+
     history.replaceState({ testPage: true }, '', window.location.href);
     history.pushState({ testPage: true }, '', window.location.href);
 }
 
-/* ── Збір відповідей і відправка ────────────────────────────── */
 async function submitTest(auto = false) {
     if (submitted && !auto) return;
     submitted = true;
@@ -787,7 +720,7 @@ async function submitTest(auto = false) {
         const data = await resp.json();
         exitFS();
         if (!data.disqualified) {
-            alert(`✓ ${IS_GUEST ? GUEST_NAME + ', ' : ''}Тест надіслано!\nВаш бал: ${data.score} / ${data.max_score} (${data.percentage}%)`);
+            alert(`${IS_GUEST ? GUEST_NAME + ', ' : ''}Тест надіслано!\nВаш бал: ${data.score} / ${data.max_score} (${data.percentage}%)`);
         } else {
             alert(data.message || 'Спробу анульовано.');
         }
@@ -811,7 +744,6 @@ document.getElementById('submit-btn').addEventListener('click', () => {
     if (confirm('Завершити тест та надіслати відповіді?')) submitTest(false);
 });
 
-/* ── KaTeX рендеринг ────────────────────────────────────────── */
 if (window.renderMathInElement) {
     renderMathInElement(document.getElementById('test-form'), {
         delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],

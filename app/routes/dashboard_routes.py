@@ -39,7 +39,6 @@ def setup_superuser():
     success = None
 
     if has_superuser:
-        # Вже є — показуємо форму входу
         flash('Superuser вже існує. Увійдіть у свій акаунт.', 'info')
         return redirect(url_for('auth.login'))
 
@@ -136,7 +135,6 @@ def student_dashboard():
     user = g.current_user
     db = get_db()
     
-    # Grades for current student
     grades = db.execute(
         """SELECT g.*, s.name as subject_name FROM grades g
            JOIN subjects s ON g.subject_id = s.id
@@ -226,7 +224,6 @@ def parent_dashboard():
         child['recent_grades'] = [dict(g) for g in grades]
         children_data.append(child)
 
-    # ГПД показуємо тільки якщо хоч одна дитина — в класі 1-5
     gpd_children = db.execute(
         """SELECT u.id FROM users u
            JOIN parent_student ps ON u.id = ps.student_id
@@ -244,7 +241,6 @@ def parent_dashboard():
         m = re.match(r'^(\d+)', class_name.strip())
         return bool(m and int(m.group(1)) <= 5)
 
-    # Отримуємо назви класів де вчаться діти
     classes_of_children = db.execute(
         """SELECT c.name FROM classes c
            JOIN student_classes sc ON c.id = sc.class_id
@@ -269,7 +265,6 @@ def superuser_dashboard():
         abort(403)
     db = get_db()
 
-    # ── Статистика (як адмін) ──────────────────────────────────────────────
     stats = {
         'total_users':   db.execute('SELECT COUNT(*) as c FROM users').fetchone()['c'],
         'pending_users': db.execute('SELECT COUNT(*) as c FROM users WHERE is_approved=0').fetchone()['c'],
@@ -280,12 +275,10 @@ def superuser_dashboard():
         'grades':        db.execute('SELECT COUNT(*) as c FROM grades').fetchone()['c'],
     }
 
-    # ── Заявки на підтвердження ────────────────────────────────────────────
     pending = [dict(r) for r in db.execute(
         "SELECT * FROM users WHERE is_approved=0 ORDER BY created_at DESC LIMIT 10"
     ).fetchall()]
 
-    # ── Данні як вчитель ──────────────────────────────────────────────────
     classes = [dict(r) for r in db.execute('SELECT * FROM classes ORDER BY name').fetchall()]
     recent_grades = [dict(r) for r in db.execute(
         """SELECT g.*, s.name as subject_name, u.full_name as student_name
@@ -298,7 +291,6 @@ def superuser_dashboard():
         'SELECT * FROM tests ORDER BY created_at DESC LIMIT 10'
     ).fetchall()]
 
-    # ── QR харчування (як учень) ───────────────────────────────────────────
     from datetime import date
     from app.routes.lunch import ensure_lunch_token
     today = date.today().isoformat()
@@ -308,7 +300,6 @@ def superuser_dashboard():
         (user['id'], today)
     ).fetchone()
 
-    # ── Харчування статистика (як касир) ─────────────────────────────────
     lunch_stats = {
         'fed_today': db.execute(
             'SELECT COUNT(*) as c FROM lunch_tokens WHERE date=? AND used=1', (today,)
@@ -318,7 +309,6 @@ def superuser_dashboard():
         ).fetchone()['c'],
     }
 
-    # ── Діти (як батько) ──────────────────────────────────────────────────
     children = [dict(r) for r in db.execute(
         """SELECT u.*, c.name as class_name
            FROM users u
@@ -362,7 +352,6 @@ def link_telegram():
             flash('Telegram успішно відв\'язано. Тепер ви можете підключити інший акаунт.', 'info')
             return redirect(url_for('dashboard.link_telegram'))
 
-        # Збереження username або телефону
         tg_username_input = request.form.get('telegram_username', '').strip().lstrip('@')
         phone_input = request.form.get('phone', '').strip()
 
@@ -382,12 +371,10 @@ def link_telegram():
             flash('Дані збережено! Тепер бот зможе знайти ваш акаунт автоматично.', 'success')
             return redirect(url_for('dashboard.link_telegram'))
 
-    # Отримуємо свіжі дані користувача
     fresh_user = db.execute("SELECT * FROM users WHERE id=?", (user['id'],)).fetchone()
     already_linked = bool(fresh_user['telegram_id'])
     tg_username = fresh_user['telegram_username'] or ''
 
-    # Генеруємо або беремо існуючий код для швидкого переходу
     code = None
     if tg_username and tg_username.startswith('link:'):
         code = tg_username[5:]

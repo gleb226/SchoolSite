@@ -12,7 +12,7 @@
 
 <div class="card" style="margin-bottom: 20px; border-left: 5px solid #f59e0b; background: #fffbeb;">
     <p style="margin:0; color:#92400e; font-weight:600;">
-        ⚠️ Режим перегляду — це тільки для вчителя. Відповіді не зберігаються, античіт вимкнено.
+        {{ icons.icon('alert-triangle') }} Режим перегляду — це тільки для вчителя. Відповіді не зберігаються, античіт вимкнено.
     </p>
 </div>
 
@@ -21,8 +21,8 @@
     <p style="color:#475569; margin:0 0 12px 0;">{{ test.description }}</p>
     <div style="display:flex; gap:20px; flex-wrap:wrap; font-size:14px; color:#64748b;">
         <span>⏱ Час: <strong>{{ test.time_limit_minutes }} хв.</strong></span>
-        <span>📝 Питань: <strong>{{ questions|length }}</strong></span>
-        <span>🔁 Спроб: <strong>{{ test.max_attempts }}</strong></span>
+        <span>{{ icons.icon('edit') }} Питань: <strong>{{ questions|length }}</strong></span>
+        <span>{{ icons.icon('repeat') }} Спроб: <strong>{{ test.max_attempts }}</strong></span>
         <span>Статус: <strong style="color:{% if test.is_active %}#16a34a{% else %}#94a3b8{% endif %};">{% if test.is_active %}Активний{% else %}Прихований{% endif %}</strong></span>
     </div>
 </div>
@@ -68,7 +68,7 @@
 
     {% if q.explanation %}
     <div style="margin-top:12px; padding:10px 14px; background:#eff6ff; border-left:3px solid #3b82f6; border-radius:4px; font-size:13px; color:#1e40af;">
-        💡 <strong>Пояснення:</strong> {{ q.explanation }}
+        {{ icons.icon('lightbulb') }} <strong>Пояснення:</strong> {{ q.explanation }}
     </div>
     {% endif %}
 </div>

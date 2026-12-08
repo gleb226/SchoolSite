@@ -6,7 +6,6 @@
     <p>Вітаємо, <strong>{{ current_user.full_name }}</strong>!</p>
 </div>
 
-<!-- Швидкі дії учня -->
 <div style="margin-bottom: 30px;">
     <h3 style="margin-bottom: 12px; color: #374151;">Що хочете зробити?</h3>
     <div style="display: flex; flex-wrap: wrap; gap: 12px;">
@@ -23,7 +22,7 @@
 </div>
 
 <div class="dashboard-grid">
-    <!-- Останні оцінки -->
+    
     <div class="dashboard-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h3 style="margin: 0;">{{ icons.icon('book') }} Останні оцінки</h3>
@@ -55,7 +54,6 @@
         {% endif %}
     </div>
 
-    <!-- Відвідуваність -->
     <div class="dashboard-card">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h3 style="margin: 0;">{{ icons.icon('calendar') }} Відвідуваність</h3>
@@ -92,7 +90,6 @@
     </div>
 </div>
 
-<!-- Доступні тести -->
 <div class="dashboard-section" style="margin-top: 30px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <h3>{{ icons.icon('file-check') }} Тести для вашого класу</h3>
@@ -122,10 +119,9 @@
     {% endif %}
 </div>
 
-<!-- Telegram -->
 {% if not current_user.telegram_id %}
 <div class="dashboard-section info-box" style="margin-top: 30px;">
-    <h3>📱 Підключити Telegram-сповіщення</h3>
+    <h3>{{ icons.icon('smartphone') }} Підключити Telegram-сповіщення</h3>
     <p>Отримуйте QR для харчування, оцінки та оголошення прямо в Telegram.</p>
     <a href="{{ url_for('dashboard.link_telegram') }}" class="btn btn-primary">
         Підключити Telegram →
@@ -133,7 +129,7 @@
 </div>
 {% else %}
 <div class="dashboard-section info-box" style="margin-top: 30px;border-color:#10b981;">
-    <h3 style="color:#065f46;">✅ Telegram підключено</h3>
+    <h3 style="color:#065f46;">{{ icons.icon('check-circle') }} Telegram підключено</h3>
     <p>Сповіщення та QR для харчування надходять автоматично.</p>
 </div>
 {% endif %}

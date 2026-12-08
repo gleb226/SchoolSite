@@ -5,7 +5,7 @@
 <div class="container" style="max-width: 900px; padding: 25px 15px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">🎒 Група подовженого дня (ГПД)</h1>
+            <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">{{ icons.icon('school') }} Група подовженого дня (ГПД)</h1>
             <p style="color: var(--text-muted); margin: 0; font-size: 14px;">Швидке сповіщення вихователя про прихід батьків за дитиною</p>
         </div>
         <div>
@@ -17,7 +17,7 @@
     {% if current_user.role in ('parent', 'superuser', 'admin', 'principal') %}
     <div class="card" style="margin-bottom: 25px; border-left: 4px solid var(--primary); padding: 22px;">
         <h2 style="font-size: 18px; font-weight: 700; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
-            <span>👋 Я прийшов(ла) за дитиною</span>
+            <span>{{ icons.icon('user') }} Я прийшов(ла) за дитиною</span>
         </h2>
 
         {% if children %}
@@ -49,7 +49,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="padding: 12px 24px; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
-                🔔 Надіслати сповіщення вихователю ГПД
+                {{ icons.icon('bell') }} Надіслати сповіщення вихователю ГПД
             </button>
         </form>
         {% else %}
@@ -63,7 +63,7 @@
     {# ── ЖУРНАЛ ЗАПИТІВ НА СЬОГОДНІ ── #}
     <div class="card" style="padding: 20px;">
         <h2 style="font-size: 18px; font-weight: 700; margin-top: 0; margin-bottom: 15px;">
-            📋 Запити на забирання з ГПД (сьогодні, {{ today }})
+            {{ icons.icon('clipboard') }} Запити на забирання з ГПД (сьогодні, {{ today }})
         </h2>
 
         {% if pickups %}
@@ -96,7 +96,7 @@
                         <td style="padding: 12px; font-size: 13px;">{{ p.note or '—' }}</td>
                         <td style="padding: 12px;">
                             {% if p.status == 'completed' %}
-                            <span class="badge" style="background: #10b981; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px;">✅ Відпущено</span>
+                            <span class="badge" style="background: #10b981; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px;">{{ icons.icon('check-circle') }} Відпущено</span>
                             {% else %}
                             <span class="badge" style="background: #f59e0b; color: #fff; padding: 4px 10px; border-radius: 20px; font-size: 12px;">⏳ Очікують біля входу</span>
                             {% endif %}
@@ -106,7 +106,7 @@
                             {% if p.status != 'completed' %}
                             <form method="POST" action="{{ url_for('services.gpd_complete', pickup_id=p.id) }}" style="display: inline;">
                                 <button type="submit" class="btn btn-sm btn-success" style="font-size: 12px; padding: 6px 12px;">
-                                    ✓ Відпустити дитину
+                                    {{ icons.icon('check') }} Відпустити дитину
                                 </button>
                             </form>
                             {% else %}

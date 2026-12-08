@@ -2,19 +2,18 @@
 {% block title %}Сесія тесту — {{ test.title }}{% endblock %}
 {% block content %}
 
-<!-- ── Заголовок ─────────────────────────────────────────────────────────── -->
 <div class="dashboard-header">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px;">
         <div>
             <h1 style="display:flex; align-items:center; gap:10px;">
-                📡 Сесія тесту
+                {{ icons.icon('radio') }} Сесія тесту
                 <span id="status-badge" class="session-status-badge
                     {% if session.status == 'waiting' %}status-waiting
                     {% elif session.status == 'active' %}status-active
                     {% else %}status-closed{% endif %}">
                     {% if session.status == 'waiting' %}⏳ Очікування
                     {% elif session.status == 'active' %}▶️ Активна
-                    {% else %}✅ Закрита{% endif %}
+                    {% else %}{{ icons.icon('check-circle') }} Закрита{% endif %}
                 </span>
             </h1>
             <p style="color:#64748b; font-size:14px; margin-top:4px;">
@@ -37,38 +36,34 @@
                   onsubmit="return confirm('Закрити сесію? Учні, які ще проходять тест, зможуть завершити його.')">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <button type="submit" class="btn btn-outline btn-danger">
-                    ✕ Закрити сесію
+                    {{ icons.icon('x') }} Закрити сесію
                 </button>
             </form>
             <button id="global-ac-btn" type="button" class="btn btn-outline btn-sm"
                     onclick="toggleGlobalAnticheat(true)"
                     style="font-size:13px;">
-                🔒 Вимкнути античіт для всіх
+                {{ icons.icon('lock') }} Вимкнути античіт для всіх
             </button>
             {% endif %}
             <a href="{{ url_for('tests.results', test_id=test.id) }}" class="btn btn-outline">
-                📊 Результати
+                {{ icons.icon('bar-chart') }} Результати
             </a>
         </div>
     </div>
 </div>
 
-<!-- ── Основна сітка ─────────────────────────────────────────────────────── -->
 <div class="session-grid">
 
-    <!-- ── Ліва колонка: QR + код ──────────────────────────────────────── -->
     <div>
 
-        <!-- QR-картка -->
         <div class="card session-qr-card">
             <h3 style="margin:0 0 4px; color:#312e81; font-size:16px; text-align:center;">
-                📱 Учні — скануйте QR
+                {{ icons.icon('smartphone') }} Учні — скануйте QR
             </h3>
             <p style="font-size:12px; color:#6366f1; text-align:center; margin:0 0 14px;">
                 або введіть код вручну
             </p>
 
-            <!-- QR-зображення -->
             <div style="text-align:center; margin-bottom:16px;">
                 <img src="{{ qr_img_url }}" alt="QR-код для приєднання"
                      width="220" height="220"
@@ -79,20 +74,18 @@
                 </div>
             </div>
 
-            <!-- Великий join-код -->
             <div class="join-code-display">
                 <div class="join-code-label">Код приєднання</div>
                 <div class="join-code-value" id="join-code-text">{{ session.join_code }}</div>
                 <button type="button" class="btn btn-sm btn-outline" style="margin-top:6px;"
                         onclick="copyCode('{{ session.join_code }}')">
-                    📋 Скопіювати код
+                    {{ icons.icon('clipboard') }} Скопіювати код
                 </button>
             </div>
         </div>
 
-        <!-- Посилання -->
         <div class="card" style="margin-top:0;">
-            <h4 style="margin:0 0 8px; font-size:14px; color:#374151;">🔗 Пряме посилання</h4>
+            <h4 style="margin:0 0 8px; font-size:14px; color:#374151;">{{ icons.icon('link') }} Пряме посилання</h4>
             <div style="display:flex; gap:6px; align-items:center;">
                 <input type="text" id="join-link-input"
                        value="{{ join_url }}"
@@ -102,7 +95,7 @@
                               background:#f8fafc; color:#374151; overflow:hidden;
                               text-overflow:ellipsis; white-space:nowrap;">
                 <button type="button" class="btn btn-sm btn-outline" onclick="copyLink()">
-                    📋
+                    {{ icons.icon('clipboard') }}
                 </button>
             </div>
             <p style="font-size:11px; color:#94a3b8; margin-top:6px; line-height:1.4;">
@@ -110,8 +103,7 @@
             </p>
         </div>
 
-        <!-- Статистика -->
-        <div class="card" style="margin-top:0; background:linear-gradient(135deg,#eff6ff,#f0fdf4);">
+        <div class="card" style="margin-top:0; background:var(--primary-light);">
             <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; text-align:center;">
                 <div>
                     <div style="font-size:28px; font-weight:800; color:#6366f1;" id="count-joined">
@@ -136,12 +128,11 @@
 
     </div>
 
-    <!-- ── Права колонка: список учнів ──────────────────────────────────── -->
     <div>
         <div class="card" style="height:100%; min-height:400px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                 <h3 style="margin:0; font-size:16px;">
-                    👥 Учні в сесії
+                    {{ icons.icon('users') }} Учні в сесії
                     <span id="participants-count-badge"
                           style="background:#e0e7ff; color:#4338ca; font-size:12px; font-weight:700;
                                  padding:2px 8px; border-radius:10px; margin-left:6px;">
@@ -169,7 +160,7 @@
                         <div class="participant-status">
                             {% if p.attempt_status == 'finished' %}
                                 <span class="p-badge p-badge-done">
-                                    ✓ {{ p.score | int }}/{{ p.max_score | int }}
+                                    {{ icons.icon('check') }} {{ p.score | int }}/{{ p.max_score | int }}
                                 </span>
                             {% elif p.attempt_status == 'in_progress' %}
                                 <span class="p-badge p-badge-progress">⏱ Проходить</span>
@@ -181,7 +172,7 @@
                     {% endfor %}
                 {% else %}
                     <div id="empty-state" style="text-align:center; padding:40px 20px; color:#94a3b8;">
-                        <div style="font-size:48px; margin-bottom:12px;">📱</div>
+                        <div style="margin-bottom:12px;color:var(--primary);">{{ icons.icon('smartphone', 'icon icon-lg') }}</div>
                         <p style="font-size:15px; font-weight:500; color:#64748b;">Учні ще не приєдналися</p>
                         <p style="font-size:13px;">Попросіть їх відсканувати QR-код або ввести код <strong>{{ session.join_code }}</strong></p>
                     </div>
@@ -192,17 +183,16 @@
 
 </div>
 
-<!-- ── Toast-повідомлення ─────────────────────────────────────────────────── -->
 <div id="copy-toast" style="
     position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(60px);
     background:#0f172a; color:#fff; padding:10px 20px; border-radius:30px;
     font-size:14px; font-weight:500; z-index:9999;
     transition:transform .25s ease, opacity .25s ease; opacity:0; pointer-events:none;">
-    ✓ Скопійовано!
+    {{ icons.icon('check') }} Скопійовано!
 </div>
 
 <style>
-/* ── Сесія: специфічні стилі ─────────────────────────────────────── */
+
 .session-grid {
     display: grid;
     grid-template-columns: 320px 1fr;
@@ -229,7 +219,7 @@
 }
 
 .session-qr-card {
-    background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+    background: var(--primary-light);
     border: 1px solid #c7d2fe;
     text-align: center;
 }
@@ -251,7 +241,6 @@
     line-height: 1;
 }
 
-/* Список учасників */
 .participant-row {
     display: flex;
     align-items: center;
@@ -269,7 +258,7 @@
 
 .participant-avatar {
     width: 38px; height: 38px;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    background: var(--primary);
     color: #fff;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
@@ -290,7 +279,6 @@
 .p-badge-progress { background: #fef3c7; color: #b45309; }
 .p-badge-waiting  { background: #f1f5f9; color: #64748b; }
 
-/* Live dot */
 .live-dot {
     display: inline-block;
     width: 8px; height: 8px;
@@ -315,14 +303,12 @@
 const SESSION_ID = {{ session.id }};
 const SESSION_STATUS = '{{ session.status }}';
 
-// ── Polling ────────────────────────────────────────────────────────────────
 async function pollParticipants() {
     try {
         const resp = await fetch('/session/api/status/' + SESSION_ID);
         if (!resp.ok) return;
         const data = await resp.json();
 
-        // Оновлюємо бейдж статусу
         const badge = document.getElementById('status-badge');
         if (badge) {
             if (data.status === 'active') {
@@ -330,11 +316,10 @@ async function pollParticipants() {
                 badge.innerText = '▶️ Активна';
             } else if (data.status === 'closed') {
                 badge.className = 'session-status-badge status-closed';
-                badge.innerText = '✅ Закрита';
+                badge.innerText = 'Закрита';
             }
         }
 
-        // Оновлюємо лічильники
         const joined   = data.participants.length;
         const finished = data.participants.filter(p => p.attempt_status === 'finished').length;
         const progress = data.participants.filter(p => p.attempt_status === 'in_progress').length;
@@ -344,11 +329,10 @@ async function pollParticipants() {
         setCounter('count-progress', progress);
         setCounter('participants-count-badge', joined);
 
-        // Оновлюємо список
         renderParticipants(data.participants);
 
     } catch(e) {
-        // мережева помилка — ігноруємо, продовжуємо polling
+
     }
 }
 
@@ -364,7 +348,7 @@ function renderParticipants(list) {
     if (!list.length) {
         container.innerHTML = `
             <div style="text-align:center; padding:40px 20px; color:#94a3b8;">
-                <div style="font-size:48px; margin-bottom:12px;">📱</div>
+                <div style="margin-bottom:12px;color:var(--primary);"><svg class="icon icon-lg"><use href="#icon-smartphone"></use></svg></div>
                 <p style="font-size:15px; font-weight:500; color:#64748b;">Учні ще не приєдналися</p>
                 <p style="font-size:13px;">Попросіть їх відсканувати QR-код або ввести код</p>
             </div>`;
@@ -381,14 +365,14 @@ function renderParticipants(list) {
             statusHtml = `<span class="p-badge p-badge-progress">Проходить</span>`;
         } else if (p.attempt_status === 'disqualified') {
             statusHtml = `<div style="display:flex;flex-direction:column;gap:3px;align-items:flex-end;">
-                <span class="p-badge" style="background:#fee2e2;color:#b91c1c;">🚫 Вилучено</span>
+                <span class="p-badge" style="background:#fee2e2;color:#b91c1c;"><svg class="icon"><use href="#icon-ban"></use></svg> Вилучено</span>
                 <button onclick="restoreStudent(${p.student_id})"
                         style="font-size:11px;padding:2px 7px;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:4px;cursor:pointer;">
                     ↩ Повернути
                 </button>
             </div>`;
         } else {
-            statusHtml = `<span class="p-badge p-badge-waiting">⏳ Очікує</span>`;
+            statusHtml = `<span class="p-badge p-badge-waiting">Очікує</span>`;
         }
 
         const initials = (p.full_name || '?').trim()[0].toUpperCase();
@@ -398,15 +382,14 @@ function renderParticipants(list) {
         const acBtn = canManage ? `<button onclick="toggleAnticheat(${p.student_id}, ${p.anticheat_disabled ? 'false' : 'true'})"
                 title="${p.anticheat_disabled ? 'Античіт вимкнено — натисніть увімкнути' : 'Античіт увімкнено — натисніть вимкнути'}"
                 style="font-size:11px;padding:2px 6px;background:${p.anticheat_disabled ? '#fef3c7' : '#f0fdf4'};border:1px solid ${p.anticheat_disabled ? '#fde68a' : '#86efac'};border-radius:4px;cursor:pointer;margin-top:3px;">
-            ${p.anticheat_disabled ? '🔓 AC вимкнено' : '🔒 AC вкл'}
+            ${p.anticheat_disabled ? 'AC вимкнено' : 'AC вкл'}
         </button>` : '';
 
-        // Variant badge + change button (shown only if variant assigned)
         const variantBadge = p.variant_number
             ? `<span style="font-size:11px;padding:2px 7px;background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;border-radius:10px;font-weight:600;">В${p.variant_number}</span>
                ${canManage ? `<button onclick="changeVariant(${p.student_id}, ${p.variant_number})"
                        style="font-size:10px;padding:1px 5px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;cursor:pointer;color:#64748b;"
-                       title="Змінити варіант">✏️</button>` : ''}`
+                       title="Змінити варіант"><svg class="icon"><use href="#icon-edit"></use></svg></button>` : ''}`
             : '';
 
         const guestBadge = p.guest_name ? `<span style="font-size:10px;padding:1px 5px;background:#f1f5f9;color:#64748b;border-radius:4px;margin-left:6px;">Гість</span>` : '';
@@ -446,7 +429,7 @@ async function changeVariant(studentId, currentVariant) {
         });
         const data = await resp.json();
         if (data.success) {
-            showToast(`✓ Варіант ${num} призначено`);
+            showToast(`Варіант ${num} призначено`);
             pollParticipants();
         } else {
             alert('Помилка: ' + (data.error || 'невідома'));
@@ -465,7 +448,7 @@ async function restoreStudent(studentId) {
         });
         const data = await resp.json();
         if (data.success) {
-            showToast('✓ Учня повернуто');
+            showToast('Учня повернуто');
             pollParticipants();
         } else {
             alert('Помилка: ' + (data.error || 'невідома'));
@@ -485,7 +468,7 @@ async function toggleAnticheat(studentId, disable) {
         });
         const data = await resp.json();
         if (data.success) {
-            showToast(`✓ Античіт ${disable ? 'вимкнено' : 'увімкнено'} для учня`);
+            showToast(`Античіт ${disable ? 'вимкнено' : 'увімкнено'} для учня`);
             pollParticipants();
         } else {
             alert('Помилка: ' + (data.error || 'невідома'));
@@ -504,10 +487,10 @@ async function toggleGlobalAnticheat(disable) {
         });
         const data = await resp.json();
         if (data.success) {
-            showToast(`✓ Глобальний античіт ${disable ? 'вимкнено' : 'увімкнено'}`);
+            showToast(`Глобальний античіт ${disable ? 'вимкнено' : 'увімкнено'}`);
             const btn = document.getElementById('global-ac-btn');
             if (btn) {
-                btn.innerText = disable ? '🔓 Античіт вимкнено (увімкнути)' : '🔒 Античіт (вимкнути для всіх)';
+                btn.innerText = disable ? 'Античіт вимкнено (увімкнути)' : 'Античіт (вимкнути для всіх)';
                 btn.style.background = disable ? '#fef3c7' : '';
             }
         }
@@ -523,7 +506,7 @@ function showToast(msg) {
     setTimeout(() => {
         t.style.opacity = '0';
         t.style.transform = 'translateX(-50%) translateY(60px)';
-        t.innerText = '✓ Скопійовано!'; // reset
+        t.innerText = 'Скопійовано!'; // reset
     }, 2000);
 }
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Single entry point - starts Flask + Telegram bot"""
 import os
 import sys
@@ -21,7 +20,6 @@ def start_telegram_bot():
     if not bot_token:
         logger.warning('BOT_TOKEN not set - Telegram bot disabled')
         return
-    # Clean up stale lock file if it's older than 60 seconds (process likely crashed)
     import tempfile
     lock_path = os.path.join(tempfile.gettempdir(), f'schoolsite_bot_{bot_token[:8]}.lock')
     if os.path.exists(lock_path):

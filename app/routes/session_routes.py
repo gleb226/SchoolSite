@@ -21,11 +21,9 @@ logger = logging.getLogger(__name__)
 session_bp = Blueprint('session', __name__)
 
 
-# ── Утиліти ──────────────────────────────────────────────────────────────────
 
 def _gen_join_code(length: int = 6) -> str:
     """Генерує унікальний join-код: великі літери + цифри, зручний для введення."""
-    # виключаємо схожі символи: 0/O, 1/I/L
     chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
     db = get_db()
     for _ in range(20):
@@ -36,7 +34,6 @@ def _gen_join_code(length: int = 6) -> str:
         ).fetchone()
         if not exists:
             return code
-    # fallback — додаємо timestamp-суфікс
     import time
     return ''.join(random.choices(chars, k=4)) + str(int(time.time()) % 100)
 
@@ -61,7 +58,6 @@ def _teacher_owns_session(user, sess: dict) -> bool:
     return user['role'] == 'teacher' and int(sess['teacher_id']) == int(user['id'])
 
 
-# ── Вчитель: створити сесію ───────────────────────────────────────────────────
 
 @session_bp.route('/create/<int:test_id>', methods=['POST'])
 @login_required
@@ -77,7 +73,6 @@ def create_session(test_id):
     if not test:
         abort(404)
 
-    # Закриваємо попередню відкриту сесію цього тесту (якщо є)
     db.execute(
         "UPDATE test_sessions SET status='closed', closed_at=CURRENT_TIMESTAMP "
         "WHERE test_id=? AND teacher_id=? AND status!='closed'",
@@ -98,7 +93,6 @@ def create_session(test_id):
     return redirect(url_for('session.teacher_panel', session_id=sess_id))
 
 
-# ── Вчитель: панель ───────────────────────────────────────────────────────────
 
 @session_bp.route('/panel/<int:session_id>')
 @login_required
@@ -139,7 +133,6 @@ def teacher_panel(session_id):
     )
 
 
-# ── Вчитель: запустити / закрити сесію ────────────────────────────────────────
 
 @session_bp.route('/start/<int:session_id>', methods=['POST'])
 @login_required
@@ -182,7 +175,6 @@ def close_session(session_id):
     return redirect(url_for('tests.results', test_id=sess['test_id']))
 
 
-# ── Polling: список учасників (AJAX кожні 5 сек) ─────────────────────────────
 
 @session_bp.route('/api/<int:session_id>/set-variant', methods=['POST'])
 @login_required
@@ -207,7 +199,6 @@ def set_variant(session_id):
     except (TypeError, ValueError):
         return jsonify({'error': 'variant_number має бути числом'}), 400
 
-    # Get all variants for this test
     test = db.execute('SELECT * FROM tests WHERE id=?', (sess['test_id'],)).fetchone()
     if not test or not test['variant_group_id']:
         return jsonify({'error': 'Цей тест не має варіантів'}), 400
@@ -220,7 +211,6 @@ def set_variant(session_id):
     if variant_number < 1 or variant_number > len(variants):
         return jsonify({'error': f'Варіант {variant_number} не існує (є {len(variants)} варіанти)'}), 400
 
-    # Update session participant
     db.execute(
         'UPDATE test_session_participants SET variant_number=? WHERE session_id=? AND student_id=?',
         (variant_number, session_id, student_id)
@@ -242,7 +232,6 @@ def poll_status(session_id):
         return jsonify({'error': 'not found'}), 404
     sess = dict(sess)
 
-    # Перевірка доступу: зареєстрований учень або гість з flask_session
     from flask import session as flask_session
     if user and user['role'] == 'student':
         part = db.execute(
@@ -252,10 +241,8 @@ def poll_status(session_id):
         if not part:
             return jsonify({'error': 'forbidden'}), 403
     elif not user:
-        # Гість — перевіряємо flask_session
         if flask_session.get('guest_session_id') != session_id:
             return jsonify({'error': 'forbidden'}), 403
-    # Вчитель/адмін — дозволяємо без перевірки
 
     participants = _load_participants(db, session_id)
     return jsonify({
@@ -265,7 +252,6 @@ def poll_status(session_id):
     })
 
 
-# ── Учень: публічна сторінка приєднання ──────────────────────────────────────
 
 @session_bp.route('/join', methods=['GET'])
 def join_page():
@@ -278,7 +264,6 @@ def join_page():
     code = request.args.get('code', '').strip().upper()
     error = None
 
-    # Якщо форма надіслана (POST через redirect від join_submit)
     if request.args.get('error'):
         error = request.args.get('error')
 
@@ -308,24 +293,20 @@ def join_submit():
     user = g.current_user
 
     if user:
-        # Авторизований — тільки учні
         if user['role'] != 'student':
             return redirect(url_for('session.join_page',
                                     error='Сесії доступні тільки для учнів'))
         student_id = user['id']
         guest_name = None
     else:
-        # Гість — потрібне ім'я
         guest_name = request.form.get('guest_name', '').strip()
         if not guest_name:
             return redirect(url_for('session.join_page', code=code,
                                     error="Введіть ваше ім'я та прізвище"))
-        # Зберігаємо ім'я гостя в Flask session
         flask_session['guest_name'] = guest_name
         flask_session['guest_session_id'] = sess['id']
-        student_id = None  # гість без user_id
+        student_id = None
 
-    # Для авторизованих — зберігаємо в participants
     if student_id:
         existing = db.execute(
             'SELECT * FROM test_session_participants WHERE session_id=? AND student_id=?',
@@ -338,7 +319,6 @@ def join_submit():
             )
             db.commit()
     else:
-        # Гість — створюємо або знаходимо запис учасника з guest_name
         existing = db.execute(
             'SELECT * FROM test_session_participants WHERE session_id=? AND guest_name=?',
             (sess['id'], guest_name)
@@ -356,7 +336,6 @@ def join_submit():
     return redirect(url_for('session.student_waiting', session_id=sess['id']))
 
 
-# ── Учень: сторінка очікування ────────────────────────────────────────────────
 
 @session_bp.route('/waiting/<int:session_id>')
 def student_waiting(session_id):
@@ -370,7 +349,6 @@ def student_waiting(session_id):
         abort(404)
     sess = dict(sess)
 
-    # Перевірка доступу: авторизований учень або гість з іменем у flask_session
     guest_name = None
     if user:
         if user['role'] != 'student':
@@ -382,7 +360,6 @@ def student_waiting(session_id):
         if not part:
             return redirect(url_for('session.join_page', error='Спочатку приєднайтесь до сесії'))
     else:
-        # Гість
         guest_name = flask_session.get('guest_name')
         if not guest_name or flask_session.get('guest_session_id') != session_id:
             return redirect(url_for('session.join_page',
@@ -409,7 +386,6 @@ def student_waiting(session_id):
     )
 
 
-# ── Учень: старт тесту з сесії ───────────────────────────────────────────────
 
 @session_bp.route('/begin/<int:session_id>')
 def begin_test(session_id):
@@ -446,7 +422,6 @@ def begin_test(session_id):
         return redirect(url_for('tests.take_test', test_id=sess['test_id']))
 
 
-# ── Допоміжна функція завантаження учасників ─────────────────────────────────
 
 def _load_participants(db, session_id: int) -> list:
     rows = db.execute(

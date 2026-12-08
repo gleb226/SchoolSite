@@ -169,7 +169,7 @@
 <div class="no-print-bar">
     <div><strong>Електронна довідка №{{ cert.cert_number }}</strong> — готова до друку або збереження в PDF</div>
     <div>
-        <button class="btn-print" onclick="window.print()">🖨️ Друк / Зберегти як PDF</button>
+        <button class="btn-print" onclick="window.print()">Друк / Зберегти як PDF</button>
     </div>
 </div>
 
@@ -207,11 +207,10 @@
             Ужгородського ліцею №3
         </div>
 
-        <!-- Імітація офіційної печатки закладу освіти -->
         <div class="stamp-wrap">
             <div class="stamp-inner">
                 <div>УЖГОРОДСЬКИЙ ЛІЦЕЙ №3</div>
-                <div style="font-size: 11pt; margin: 2px 0;">★</div>
+                <div style="font-size: 11pt; margin: 2px 0;">•</div>
                 <div>ЄДРПОУ 20456123<br>ДЛЯ ДОВІДОК</div>
             </div>
         </div>
@@ -227,7 +226,7 @@
             Верифікаційний код документа: <code>AUTH-{{ cert.id }}-{{ cert.cert_number or '2026' }}</code>
         </div>
         <div style="text-align: right; font-weight: bold; color: #1d4ed8;">
-            ✓ ПІДТВЕРДЖЕНО КЕП ДИРЕКТОРА
+            ПІДТВЕРДЖЕНО КЕП ДИРЕКТОРА
         </div>
     </div>
 </div>

@@ -4,13 +4,13 @@
 <div class="container" style="max-width: 700px; padding: 25px 15px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
         <div>
-            <h1 style="font-size:22px;font-weight:700;margin:0 0 4px 0;">🍽️ QR-код для харчування</h1>
+            <h1 style="font-size:22px;font-weight:700;margin:0 0 4px 0;">{{ icons.icon('utensils') }} QR-код для харчування</h1>
             <p style="color:var(--text-muted);margin:0;font-size:13px;">{{ today }} · Пред'явіть QR в столовій</p>
         </div>
         <div style="display:flex;gap:8px;">
             <form method="POST" action="{{ url_for('lunch.test_send_qr') }}" style="display:inline;">
                 <button type="submit" class="btn btn-primary btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
-                    ⚡ Надіслати QR у Telegram
+                    {{ icons.icon('zap') }} Надіслати QR у Telegram
                 </button>
             </form>
             <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline btn-sm">← Кабінет</a>
@@ -29,7 +29,7 @@
 
         {% if s.used %}
         <div style="margin:16px auto;padding:16px 24px;background:var(--success-bg);border:2px solid var(--success-border);border-radius:12px;display:inline-block;">
-            <div style="font-size:28px;font-weight:800;color:var(--success);">✅ Обід отримано</div>
+            <div style="font-size:28px;font-weight:800;color:var(--success);">{{ icons.icon('check-circle') }} Обід отримано</div>
             {% if s.used_at %}
             <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">о {{ s.used_at[11:16] }}</div>
             {% endif %}
@@ -50,12 +50,12 @@
         {% if current_user.telegram_id %}
         <form method="POST" action="{{ url_for('lunch.send_qr_to_telegram', student_id=s.id) }}" style="display:inline-block;">
             <button type="submit" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
-                📲 Надіслати цей QR у Telegram
+                {{ icons.icon('smartphone') }} Надіслати цей QR у Telegram
             </button>
         </form>
         {% else %}
         <a href="{{ url_for('dashboard.link_telegram') }}" class="btn btn-outline btn-sm" style="display:inline-flex;align-items:center;gap:6px;">
-            ⚠️ Підключити Telegram щоб отримати QR на телефон
+            {{ icons.icon('alert-triangle') }} Підключити Telegram щоб отримати QR на телефон
         </a>
         {% endif %}
         {% endif %}

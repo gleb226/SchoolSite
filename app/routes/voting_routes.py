@@ -34,7 +34,6 @@ def send_message_to_president():
         flash('Будь ласка, заповніть тему та текст повідомлення', 'danger')
         return redirect(url_for('voting.list_votings'))
 
-    # Формуємо текст для відправки в Telegram
     sender_info = "Анонімно (учень)" if is_anon else f"{user.get('full_name', 'Користувач')} ({user.get('role', 'користувач')})"
     tg_text = (
         f"📬 <b>Нове звернення у Скриньку Президента:</b>\n\n"
@@ -45,12 +44,10 @@ def send_message_to_president():
     )
 
     db = get_db()
-    # Шукаємо користувача з роллю school_president
     president = db.execute(
         "SELECT telegram_id FROM users WHERE role='school_president' AND telegram_id IS NOT NULL"
     ).fetchone()
 
-    # Також відправляємо адміну
     admin_tg_id = os.environ.get('ADMIN_TELEGRAM_ID', '513546547')
 
     target_ids = set()

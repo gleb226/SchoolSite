@@ -10,7 +10,7 @@
 </div>
 
 {% if latest_attempt and current_user.role == 'student' %}
-<!-- Score summary card -->
+
 <div class="card" style="margin-bottom:25px; text-align:center; padding:30px;">
     {% if latest_attempt.is_disqualified %}
         <div style="font-size:3em;">{{ icons.icon('x', 'icon icon-lg') }}</div>
@@ -27,14 +27,13 @@
         <p style="color:#777; font-size:1.1em;">{{ pct }}% правильних відповідей</p>
         <p style="color:#27ae60; font-weight:600;">Тренувальний тест — результати не впливають на оцінки</p>
     {% else %}
-        <div style="font-size:3em;">✅</div>
+        <div style="color:var(--primary);margin-bottom:8px;">{{ icons.icon('check-circle', 'icon icon-lg') }}</div>
         <h2 style="color:#16a34a; margin:10px 0;">Відповіді прийняті</h2>
         <p style="color:#64748b;">Контрольна робота перевіряється вчителем. Результат буде оголошено пізніше.</p>
     {% endif %}
 </div>
 {% endif %}
 
-<!-- Attempts table -->
 <div class="card" style="margin-bottom:25px;">
     <h3>{{ 'Моє' if current_user.role == 'student' else 'Всі' }} проходження</h3>
     {% if attempts %}
@@ -100,7 +99,6 @@
     {% endif %}
 </div>
 
-<!-- Per-question review (for students after completing a test) -->
 {% if questions_review and current_user.role == 'student' and latest_attempt and latest_attempt.status == 'finished' %}
 
 {% if test.is_practice %}
@@ -141,7 +139,7 @@
                 <span style="font-weight:700; padding:4px 12px; border-radius:20px; font-size:0.9em;
                              background:{% if is_correct %}#27ae60{% elif not was_answered %}#95a5a6{% else %}#e74c3c{% endif %};
                              color:white;">
-                    {% if is_correct %}✓ Правильно{% elif not was_answered %}— Пропущено{% else %}✗ Неправильно{% endif %}
+                    {% if is_correct %}{{ icons.icon('check') }} Правильно{% elif not was_answered %}— Пропущено{% else %}{{ icons.icon('x') }} Неправильно{% endif %}
                 </span>
             {% endif %}
         </div>
@@ -160,7 +158,7 @@
             </div>
             {% if ai_score_val is not none %}
             <div style="background:#e0e7ff; border-left:3px solid #6366f1; border-radius:4px; padding:7px 12px; margin-bottom:10px; font-size:13px;">
-                🤖 <strong>AI-оцінка:</strong> {{ ai_score_val }} / {{ q.points }} б.
+                {{ icons.icon('bot') }} <strong>AI-оцінка:</strong> {{ ai_score_val }} / {{ q.points }} б.
                 {% if sa.ai_comment %} — {{ sa.ai_comment }}{% endif %}
             </div>
             {% else %}
@@ -183,7 +181,7 @@
                     {% elif was_selected and not is_this_correct %}#f8d7da
                     {% else %}white{% endif %};
                     font-weight: {% if is_this_correct or was_selected %}600{% else %}400{% endif %};">
-                    {% if is_this_correct %}✓ {% elif was_selected %}✗ {% else %}○ {% endif %}
+                    {% if is_this_correct %}{{ icons.icon('check') }} {% elif was_selected %}{{ icons.icon('x') }} {% else %}○ {% endif %}
                     {{ opt.option_text }}
                     {% if is_this_correct %}<span style="color:#27ae60; font-size:0.85em;">(правильна відповідь)</span>{% endif %}
                     {% if was_selected and not is_this_correct %}<span style="color:#e74c3c; font-size:0.85em;">(ваша відповідь)</span>{% endif %}
@@ -194,7 +192,7 @@
 
         {% if q.explanation %}
         <div style="margin-top:14px; padding:12px 16px; background:#e8f5e9; border-left:4px solid #27ae60; border-radius:6px;">
-            <strong style="color:#27ae60;">💡 Пояснення:</strong>
+            <strong style="color:#15803d;">{{ icons.icon('lightbulb') }} Пояснення:</strong>
             <p style="margin:6px 0 0; color:#2d5a35;">{{ q.explanation }}</p>
         </div>
         {% endif %}
@@ -234,20 +232,20 @@
                 <span style="font-size:13px; padding:3px 10px; border-radius:12px;
                     background:{% if sa and sa.selected_option_id %}#dcfce7{% else %}#fef9c3{% endif %};
                     color:{% if sa and sa.selected_option_id %}#166534{% else %}#78350f{% endif %};">
-                    {% if sa and sa.selected_option_id %}✓ Відповідь надана{% else %}— Пропущено{% endif %}
+                    {% if sa and sa.selected_option_id %}{{ icons.icon('check') }} Відповідь надана{% else %}— Пропущено{% endif %}
                 </span>
             {% endif %}
         </div>
         {% endfor %}
     </div>
     <p style="margin-top:16px; font-size:13px; color:#94a3b8;">
-        🔒 Правильні відповіді на контрольні тести не показуються учням. Якщо хочете тренуватися — спробуйте тренувальний тест за цією темою.
+        {{ icons.icon('lock') }} Правильні відповіді на контрольні тести не показуються учням. Якщо хочете тренуватися — спробуйте тренувальний тест за цією темою.
     </p>
 </div>
 {% endif %}
 
 {% elif questions_review and current_user.role != 'student' %}
-<!-- Teacher/admin view: full question review with AI grading for text answers -->
+
 <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <h3 style="margin:0;">{{ icons.icon('file-check') }} Розбір відповідей учня</h3>
@@ -260,7 +258,7 @@
             <button type="button" id="btn-ai-grade" class="btn btn-primary btn-sm"
                     style="background:#6366f1;"
                     onclick="runAiGrading({{ latest_attempt.id }})">
-                ✨ AI перевірити текстові відповіді
+                {{ icons.icon('sparkles') }} AI перевірити текстові відповіді
             </button>
         </div>
         {% endif %}
@@ -291,11 +289,10 @@
 
             {% if q.explanation %}
             <div style="background:#eff6ff; border-left:3px solid #3b82f6; padding:8px 12px; border-radius:4px; margin-bottom:10px; font-size:13px;">
-                💡 <strong>Еталонна відповідь:</strong> {{ q.explanation }}
+                {{ icons.icon('lightbulb') }} <strong>Еталонна відповідь:</strong> {{ q.explanation }}
             </div>
             {% endif %}
 
-            <!-- AI + Teacher score row -->
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;" id="score-row-{{ sa.id if sa else 'none' }}">
                 <div style="font-size:13px; color:#64748b;">
                     AI оцінка: <span id="ai-score-{{ sa.id if sa else 'none' }}" style="font-weight:600; color:#6366f1;">
@@ -326,7 +323,7 @@
             </div>
 
         {% else %}
-            <!-- Auto-scored answer -->
+            
             {% set answered_id = sa.selected_option_id if sa else None %}
             {% for opt in q.options %}
             {% set was_selected = (opt.id == answered_id) %}
@@ -334,7 +331,7 @@
                         border:1px solid {% if opt.is_correct %}#86efac{% elif was_selected %}#fca5a5{% else %}#e2e8f0{% endif %};
                         background:{% if opt.is_correct %}#f0fdf4{% elif was_selected %}#fff5f5{% else %}#fafafa{% endif %};
                         font-weight:{% if opt.is_correct or was_selected %}600{% else %}400{% endif %};">
-                {% if opt.is_correct %}✓{% elif was_selected %}✗{% else %}○{% endif %}
+                {% if opt.is_correct %}{{ icons.icon('check') }}{% elif was_selected %}{{ icons.icon('x') }}{% else %}○{% endif %}
                 {{ opt.option_text }}
                 {% if opt.is_correct %}<span style="color:#16a34a; font-size:12px;"> (правильна)</span>{% endif %}
                 {% if was_selected and not opt.is_correct %}<span style="color:#dc2626; font-size:12px;"> (відповідь учня)</span>{% endif %}
@@ -344,7 +341,7 @@
 
         {% if q.explanation and q.question_type != 'text' %}
         <div style="margin-top:10px; padding:8px 12px; background:#e8f5e9; border-radius:5px; font-size:13px; color:#166534;">
-            💡 {{ q.explanation }}
+            {{ icons.icon('lightbulb') }} {{ q.explanation }}
         </div>
         {% endif %}
     </div>
@@ -373,10 +370,10 @@ async function runAiGrading(attemptId) {
             const inp = document.getElementById('teacher-score-' + g.answer_id);
             if (inp && !inp.value) inp.value = g.ai_score;
         });
-        status.innerText = '✅ AI перевірив ' + data.graded.length + ' відповідей. Перевірте та скоригуйте оцінки вручну.';
+        status.innerText = 'AI перевірив ' + data.graded.length + ' відповідей. Перевірте та скоригуйте оцінки вручну.';
         status.style.color = '#16a34a';
     } catch(e) {
-        status.innerText = '❌ ' + e.message;
+        status.innerText = 'Помилка: ' + e.message;
         status.style.color = '#dc2626';
     } finally {
         btn.disabled = false;
@@ -400,14 +397,14 @@ async function saveTeacherScore(testId, answerId, maxPts) {
         });
         const data = await resp.json();
         if (!data.success) throw new Error(data.error);
-        statusEl.innerText = '✓ Збережено';
+        statusEl.innerText = 'Збережено';
         const totalEl = document.getElementById('total-score-display');
         if (totalEl && data.attempt_total !== undefined) {
             totalEl.innerText = data.attempt_total.toFixed(1) + ' / ' + totalEl.innerText.split('/')[1];
         }
         setTimeout(() => { statusEl.innerText = ''; }, 2000);
     } catch(e) {
-        statusEl.innerText = '✗ ' + e.message;
+        statusEl.innerText = 'Помилка: ' + e.message;
         statusEl.style.color = '#dc2626';
     }
 }

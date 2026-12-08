@@ -9,7 +9,7 @@
     {% if current_user.role in ('teacher', 'admin', 'principal', 'vice_principal', 'superuser') %}
     <div>
         <a href="{{ url_for('diary.add_grade') }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
-            📝 Журнал виставлення оцінок
+            {{ icons.icon('edit') }} Журнал виставлення оцінок
         </a>
     </div>
     {% endif %}

@@ -35,7 +35,6 @@ def _send_tg_notification_sync(telegram_id: int, text: str):
         logger.warning(f"Could not send Telegram notification to {telegram_id}: {e}")
 
 
-# ── ГРУПА ПОДОВЖЕНОГО ДНЯ (ГПД) ──────────────────────────────────────────────
 
 @services_bp.route('/gpd', methods=['GET'])
 @login_required
@@ -73,7 +72,6 @@ def gpd_index():
                 ORDER BY c.name, u.full_name LIMIT 30
             """).fetchall()
     today_str = datetime.now().strftime('%Y-%m-%d')
-    # Pickups for today
     if user['role'] in ('teacher', 'admin', 'principal', 'superuser', 'vice_principal'):
         pickups = db.execute('''
             SELECT p.id, p.pickup_time, p.status, p.note, p.completed_at,
@@ -120,7 +118,6 @@ def gpd_request_pickup():
         return redirect(url_for('services.gpd_index'))
 
     db = get_db()
-    # Verify child belongs to parent
     if user['role'] == 'parent':
         child = db.execute('SELECT student_id FROM parent_student WHERE parent_id=? AND student_id=?',
                            (user['id'], student_id)).fetchone()
@@ -146,7 +143,6 @@ def gpd_request_pickup():
     class_name = student['class_name'] if (student and student['class_name']) else ''
     now_time = datetime.now().strftime('%H:%M')
 
-    # Notify teachers with telegram_id and school admin
     msg = (
         f"🔔 <b>ГПД: Батьки прийшли за дитиною!</b>\n\n"
         f"👤 <b>Учень:</b> {student_name} ({class_name})\n"
@@ -157,7 +153,6 @@ def gpd_request_pickup():
         msg += f"💬 <b>Примітка:</b> {note}\n"
     msg += "\n📍 <i>Будь ласка, допоможіть дитині зібратися та відпустіть до батьків.</i>"
 
-    # Find teacher telegram IDs
     teachers = db.execute("SELECT telegram_id FROM users WHERE role IN ('teacher', 'admin', 'principal') AND telegram_id IS NOT NULL").fetchall()
     for t in teachers:
         if t['telegram_id']:
@@ -202,7 +197,6 @@ def gpd_complete(pickup_id):
     return redirect(url_for('services.gpd_index'))
 
 
-# ── ЕЛЕКТРОННІ ДОВІДКИ ВІД ШКОЛИ ──────────────────────────────────────────────
 
 CERT_TYPES = {
     'study': 'Довідка з місця навчання (загальна)',
@@ -291,7 +285,6 @@ def certificate_create():
         flash('Оберіть коректний тип довідки.', 'warning')
         return redirect(url_for('services.certificates_index'))
 
-    # If student is logged in, auto-fill student name and class
     if user['role'] == 'student':
         student_name = user['full_name']
         cls = db.execute('''

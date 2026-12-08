@@ -4,7 +4,7 @@
 <div class="container" style="max-width:800px;padding:20px 15px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
         <div>
-            <h1 style="font-size:20px;font-weight:700;margin:0 0 3px 0;">📊 Звіт харчування</h1>
+            <h1 style="font-size:20px;font-weight:700;margin:0 0 3px 0;">{{ icons.icon('bar-chart') }} Звіт харчування</h1>
             <p style="color:var(--text-muted);margin:0;font-size:13px;">{{ day }}</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
@@ -53,7 +53,7 @@
                         <td style="padding:9px 12px;color:var(--text-muted);">{{ r.class_name or '—' }}</td>
                         <td style="padding:9px 12px;text-align:center;">
                             {% if r.used %}
-                            <span style="background:#10b981;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;">✓ Отримав</span>
+                            <span style="background:#10b981;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;">{{ icons.icon('check') }} Отримав</span>
                             {% else %}
                             <span style="background:#f1f5f9;color:#64748b;padding:3px 10px;border-radius:20px;font-size:11px;">Не скористався</span>
                             {% endif %}

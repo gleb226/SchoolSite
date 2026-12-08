@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 
 try:
     from dotenv import load_dotenv
-except ImportError:  # pragma: no cover
+except ImportError:
     load_dotenv = None
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ def create_app():
     app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-prod')
     app.config['DATABASE'] = os.environ.get('DATABASE_PATH', 'school.db')
     app.config['JWT_ALGORITHM'] = 'HS256'
-    app.config['JWT_EXPIRY_HOURS'] = 720  # 30 days
+    app.config['JWT_EXPIRY_HOURS'] = 720
     app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
 
     @app.after_request

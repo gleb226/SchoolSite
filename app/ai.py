@@ -11,7 +11,7 @@ from typing import Any
 
 try:
     from dotenv import load_dotenv
-except ImportError:  # pragma: no cover - dependencies are installed by start.py
+except ImportError:
     load_dotenv = None
 
 if load_dotenv:
@@ -135,8 +135,6 @@ def _extract_gemini_text(result: dict[str, Any]) -> str:
         text = "".join(str(part.get("text", "")) for part in parts).strip()
         if text:
             if finish_reason == "MAX_TOKENS":
-                # Response was cut off mid-generation — signal this so clean_json_response
-                # can attempt repair rather than raising a cryptic JSONDecodeError.
                 logger.warning(
                     f"Gemini response truncated (MAX_TOKENS). Raw length={len(text)}. "
                     "Will attempt JSON repair."
@@ -153,7 +151,6 @@ def _extract_gemini_text(result: dict[str, Any]) -> str:
 def call_gemini(prompt: str, json_mode: bool = True) -> str:
     from app.llm import llm_generate
     try:
-        # ai.py handles json repair on its own in clean_json_response, so we just return the string
         return llm_generate(prompt, task='test_generation' if json_mode else 'default', json_mode=json_mode)
     except Exception as e:
         raise RuntimeError(str(e))
@@ -166,13 +163,11 @@ def clean_json_response(raw_text: str) -> dict:
         text = re.sub(r"\s*```$", "", text)
     text = text.strip()
 
-    # Fast path — valid JSON
     try:
         return json.loads(text)
     except json.JSONDecodeError:
         pass
 
-    # Try trimming to the last complete {...} block first
     start = text.find("{")
     end = text.rfind("}")
     if start != -1 and end != -1 and end > start:
@@ -181,8 +176,6 @@ def clean_json_response(raw_text: str) -> dict:
         except json.JSONDecodeError:
             pass
 
-    # Attempt to repair truncated JSON by closing open brackets/braces.
-    # This handles MAX_TOKENS cut-offs where the response ends mid-structure.
     if start != -1:
         fragment = text[start:]
         repaired = _repair_truncated_json(fragment)
@@ -193,7 +186,6 @@ def clean_json_response(raw_text: str) -> dict:
             )
             return repaired
 
-    # Nothing worked — re-raise with context for easier debugging
     logger.error(f"clean_json_response failed. First 200 chars: {text[:200]!r}")
     raise json.JSONDecodeError("Cannot parse or repair Gemini JSON response", text, 0)
 
@@ -204,14 +196,10 @@ def _repair_truncated_json(fragment: str) -> dict | None:
     Removes the incomplete last item and closes any open arrays/objects.
     Returns a dict on success, None if repair is impossible.
     """
-    # Walk the string tracking open bracket depth; find the last *complete* value
-    # by peeling from the end until we get a parseable string.
-    # Strategy: truncate at the last comma that's at the top-level questions array,
-    # then close all open structures.
     depth = 0
     in_string = False
     escape = False
-    last_safe_comma_pos = -1  # position of last comma at depth==2 (inside questions array)
+    last_safe_comma_pos = -1
 
     for i, ch in enumerate(fragment):
         if escape:
@@ -230,15 +218,13 @@ def _repair_truncated_json(fragment: str) -> dict | None:
         elif ch in ('}', ']'):
             depth -= 1
         elif ch == ',' and depth == 2:
-            # depth==2 means we're inside the top-level object > questions array
             last_safe_comma_pos = i
 
     if last_safe_comma_pos == -1:
-        return None  # can't find a safe truncation point
+        return None
 
     truncated = fragment[:last_safe_comma_pos]
 
-    # Count unclosed brackets/braces
     depth2 = 0
     in_string2 = False
     escape2 = False
@@ -264,7 +250,6 @@ def _repair_truncated_json(fragment: str) -> dict | None:
             if stack and stack[-1] == '[':
                 stack.pop()
 
-    # Close open structures in reverse order
     closing = ""
     for ch in reversed(stack):
         closing += '}' if ch == '{' else ']'
@@ -343,7 +328,7 @@ def normalize_generated_test(payload: dict, topic: str, question_count: int, pra
             "question_type": q_type,
             "points": _coerce_int(raw_q.get("points"), 1, 1, 12),
             "options": options,
-            "explanation": "",  # KR tests never have explanations
+            "explanation": "",
         })
 
         if len(normalized_questions) >= count:
@@ -455,7 +440,7 @@ def generate_test_ai(subject: str, topic: str, class_level: str = "", question_c
             "Не повторюй попередні формулювання."
         )
         if attempts > 1:
-            time.sleep(4)  # pause between batches to avoid rate limiting
+            time.sleep(4)
         generated = _generate_test_ai_once(
             subject, topic, class_level, batch_count, difficulty, question_mode, batch_note
         )
@@ -575,38 +560,22 @@ def grade_text_answer(question_text: str, correct_answer: str, student_answer: s
                 "comment": f"AI не зміг перевірити автоматично: {str(e)[:100]}", "confidence": "low"}
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# IMAGE GENERATION PIPELINE FOR QUESTIONS
-#
-# Flow: 1. Classify question (needs image?)
-#        2. Google Custom Search → find real photo/diagram
-#        3. Validate image (accessible + relevant)
-#        4. If no good image found → Gemini generates SVG code (for graphs,
-#           geometry, charts) or returns None (no image needed)
-# ══════════════════════════════════════════════════════════════════════════════
 
 GOOGLE_CSE_KEY = os.environ.get("GOOGLE_CSE_KEY", "").strip()
 GOOGLE_CSE_CX  = os.environ.get("GOOGLE_CSE_CX", "").strip()
 
-# Topics/keywords that benefit from visual aids
 _VISUAL_KEYWORDS = (
-    # Geometry
     'трикутник', 'коло', 'квадрат', 'прямокутник', 'паралелограм', 'ромб',
     'трапеція', 'куб', 'циліндр', 'конус', 'куля', 'піраміда', 'призма',
     'геометр', 'фігур', 'кут', 'вектор', 'координат',
-    # Graphs / functions
     'графік', 'функці', 'парабол', 'гіпербол', 'синус', 'косинус',
     'показников', 'логарифм', 'похідн', 'інтеграл',
-    # Physics
     'схем', 'ланцюг', 'коливан', 'хвил', 'оптик', 'лінз', 'призм',
     'сила', 'вектор', 'траєктор',
-    # Chemistry
     'молекул', 'структур', 'формул', 'реакц', 'таблиц менделєєв',
-    # Biology / geography
     'клітин', 'орган', 'карт', 'діаграм', 'графік',
 )
 
-# Question types that almost never need images
 _NO_IMAGE_TYPES = ('правопис', 'граматик', 'орфограф', 'відмінювання',
                    'синонім', 'антонім', 'наголос')
 
@@ -614,15 +583,12 @@ _NO_IMAGE_TYPES = ('правопис', 'граматик', 'орфограф', '
 def _question_needs_image(question_text: str, subject: str) -> bool:
     """Heuristic: does this question benefit from a visual?"""
     qt = question_text.lower()
-    # Explicit negative signals
     for kw in _NO_IMAGE_TYPES:
         if kw in qt:
             return False
-    # Explicit positive signals
     for kw in _VISUAL_KEYWORDS:
         if kw in qt:
             return True
-    # Subject-level default
     return subject.lower() in ('математика', 'фізика', 'хімія', 'географія', 'біологія')
 
 
@@ -642,7 +608,7 @@ def _google_image_search(query: str, num: int = 3) -> list[str]:
             'num': num,
             'safe': 'active',
             'imgSize': 'medium',
-            'imgType': 'clipart',   # prefer clean educational diagrams
+            'imgType': 'clipart',
         })
         url = f'https://www.googleapis.com/customsearch/v1?{params}'
         req = urllib.request.Request(url, headers={'User-Agent': 'SchoolSite/1.0'})
@@ -667,7 +633,6 @@ def _validate_image_url(url: str) -> bool:
         return False
 
 
-# ── SVG generation via Gemini ──────────────────────────────────────────────
 
 _SVG_PROMPT = """Ти — генератор навчальних SVG-зображень для шкільних тестів.
 Для наступного питання згенеруй компактне SVG-зображення 400x300 пікселів.
@@ -699,14 +664,12 @@ def _generate_svg_for_question(question_text: str, subject: str) -> str | None:
         raw = call_gemini(prompt, json_mode=False)
         if not raw or not raw.strip():
             return None
-        # Extract SVG block
         svg_match = re.search(r'<svg[\s\S]*?</svg>', raw, re.IGNORECASE)
         if svg_match:
             svg = svg_match.group(0)
-            # Basic safety: remove script tags
             svg = re.sub(r'<script[\s\S]*?</script>', '', svg, flags=re.IGNORECASE)
             svg = re.sub(r'\son\w+\s*=\s*["\'][^"\']*["\']', '', svg)
-            if len(svg) > 200:  # sanity check
+            if len(svg) > 200:
                 return svg
         return None
     except Exception as ex:
@@ -721,7 +684,6 @@ def _svg_to_data_url(svg: str) -> str:
     return f'data:image/svg+xml;base64,{encoded}'
 
 
-# ── Main public function ────────────────────────────────────────────────────
 
 def generate_question_image(question_text: str, subject: str,
                              search_query: str | None = None) -> str | None:
@@ -735,7 +697,6 @@ def generate_question_image(question_text: str, subject: str,
     if not _question_needs_image(question_text, subject):
         return None
 
-    # Generate SVG with Gemini (no external image search)
     logger.info(f'Generating SVG for: {question_text[:60]}')
     svg = _generate_svg_for_question(question_text, subject)
     if svg:
@@ -750,12 +711,12 @@ def enrich_questions_with_images(questions: list[dict], subject: str,
     Add image_url to questions that benefit from visual aids.
     Processes up to max_images questions to avoid slow generation.
     """
-    import urllib.parse  # ensure imported in scope
+    import urllib.parse
     enriched = 0
     for q in questions:
         if enriched >= max_images:
             break
-        if q.get('image_url'):  # already has image
+        if q.get('image_url'):
             continue
         img = generate_question_image(q.get('question_text', ''), subject)
         if img:

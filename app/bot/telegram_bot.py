@@ -62,13 +62,11 @@ def clean_phone_number(phone_raw: str) -> str:
     if not phone_raw:
         return ""
     digits = re.sub(r'\D', '', phone_raw)
-    # Якщо починається з 380, повертаємо останні 9 або 10 цифр для гнучкого пошуку
     if digits.startswith('380') and len(digits) >= 12:
-        return digits[2:]  # 0990571770
+        return digits[2:]
     return digits
 
 
-# ── Публічні функції для виклику з інших модулів ──────────────────────────────
 
 async def send_2fa_code(telegram_id: int, code: str):
     """Відправити 2FA код підтвердження."""
@@ -111,7 +109,6 @@ def send_notification_sync(telegram_id: int, message: str):
 
 async def send_notification(telegram_id: int, message: str):
     """Відправити довільне сповіщення (HTML) з автоматичним синхронним fallback."""
-    # Спочатку пробуємо синхронно у фоновому потоці або через bot
     import asyncio
     try:
         loop = asyncio.get_running_loop()
@@ -201,7 +198,6 @@ async def send_parent_digest(telegram_id: int, student_name: str,
     )
 
 
-# ── Допоміжні генератори меню і QR ───────────────────────────────────────────
 
 def build_main_keyboard(is_linked: bool) -> ReplyKeyboardMarkup:
     """Генерує зручне постійне меню бота."""
@@ -275,13 +271,11 @@ async def generate_and_send_qr(bot: Bot, telegram_id: int, user: dict, conn: sql
                 qr_bytes = make_qr_image_bytes(token)
                 await send_lunch_qr(telegram_id, qr_bytes, ch['full_name'], today)
     else:
-        # Для вчителя або адміністратора
         token = make_token(user['id'])
         qr_bytes = make_qr_image_bytes(token)
         await send_lunch_qr(telegram_id, qr_bytes, user['full_name'], today)
 
 
-# ── Запуск бота ───────────────────────────────────────────────────────────────
 
 async def run_bot():
     if not AIOGRAM_AVAILABLE:
@@ -318,13 +312,11 @@ async def run_bot():
         c.row_factory = sqlite3.Row
         return c
 
-    # ── /start (підтримка Deep Link в 1 клік) ──────────────────────────────────
     @dp.message(Command('start'))
     async def cmd_start(message: types.Message):
         parts = message.text.split(maxsplit=1)
         conn = get_db_conn()
 
-        # 1. Перевірка чи є код у /start link_XXX або /start link:XXX
         if len(parts) > 1 and (parts[1].startswith('link_') or parts[1].startswith('link:')):
             raw_code = parts[1].replace('link_', '').replace('link:', '').strip().upper()
             user = conn.execute(
@@ -351,7 +343,6 @@ async def run_bot():
                     parse_mode='HTML'
                 )
 
-                # ОДРАЗУ генеруємо та надсилаємо реальний QR-код!
                 try:
                     await generate_and_send_qr(bot, message.from_user.id, dict(user), conn)
                 except Exception as e:
@@ -360,7 +351,6 @@ async def run_bot():
                 conn.close()
                 return
 
-        # 2. Перевіряємо чи цей telegram_id вже прив'язаний
         user = conn.execute('SELECT * FROM users WHERE telegram_id=?', (message.from_user.id,)).fetchone()
         if user:
             conn.close()
@@ -372,7 +362,6 @@ async def run_bot():
             )
             return
 
-        # 3. Перевірка чи є в базі користувач з таким же @username
         if message.from_user.username:
             user_by_uname = conn.execute(
                 'SELECT * FROM users WHERE LOWER(telegram_username) = LOWER(?)',
@@ -400,7 +389,6 @@ async def run_bot():
 
         conn.close()
 
-        # 4. Якщо ще не прив'язаний — показуємо зручну кнопку поділитися номером
         welcome_text = (
             "👋 <b>Ласкаво просимо до бота Ужгородського ліцею №3!</b>\n\n"
             "Щоб отримувати <b>QR-код на харчування</b>, сповіщення про уроки та довідки:\n\n"
@@ -413,7 +401,6 @@ async def run_bot():
             parse_mode='HTML'
         )
 
-    # ── Обробка відправки контакту (кнопка внизу) ──────────────────────────────
     @dp.message(F.contact)
     async def contact_handler(message: types.Message):
         if not message.contact or not message.contact.phone_number:
@@ -424,7 +411,6 @@ async def run_bot():
         digits = clean_phone_number(raw_phone)
         conn = get_db_conn()
 
-        # Шукаємо користувача за телефоном (порівнюємо очищені цифри)
         all_users = conn.execute("SELECT * FROM users WHERE phone IS NOT NULL AND phone != ''").fetchall()
         matched_user = None
         for u in all_users:
@@ -456,7 +442,6 @@ async def run_bot():
                 parse_mode='HTML'
             )
 
-            # ОДРАЗУ генеруємо та надсилаємо реальний QR-код!
             try:
                 await generate_and_send_qr(bot, message.from_user.id, dict(matched_user), conn)
             except Exception as e:
@@ -473,7 +458,6 @@ async def run_bot():
 
         conn.close()
 
-    # ── /qr та /lunch — відправка реального QR-коду ───────────────────────────
     @dp.message(Command('qr'))
     @dp.message(Command('lunch'))
     @dp.message(F.text == "🍽️ Мій QR-код на обід")
@@ -498,7 +482,6 @@ async def run_bot():
         finally:
             conn.close()
 
-    # ── /link — текстова сумісність ───────────────────────────────────────────
     @dp.message(Command('link'))
     async def cmd_link(message: types.Message):
         parts = message.text.split(maxsplit=1)
@@ -528,7 +511,6 @@ async def run_bot():
             await message.answer("❌ Невірний код або він вже застарів. Спробуйте підключення за номером телефону.")
         conn.close()
 
-    # ── ГПД (Забрати дитину) ──────────────────────────────────────────────────
     @dp.message(Command('gpd'))
     @dp.message(F.text == "🎒 Забрати з ГПД")
     async def cmd_gpd(message: types.Message):
@@ -564,7 +546,6 @@ async def run_bot():
                 ''', (user['id'], ch['id']))
             conn.commit()
 
-            # Сповіщаємо вчителів
             ch_names = ', '.join(f"{ch['full_name']} ({ch['class_name'] or ''})" for ch in children)
             t_msg = (
                 f"🔔 <b>ГПД: Батьки прийшли за дитиною!</b>\n\n"
@@ -615,7 +596,6 @@ async def run_bot():
             conn.close()
             await message.answer("Ця функція для батьків та вчителів.")
 
-    # ── Довідки ───────────────────────────────────────────────────────────────
     @dp.message(Command('certs'))
     @dp.message(F.text == "📑 Мої довідки")
     async def cmd_certs(message: types.Message):
@@ -648,7 +628,6 @@ async def run_bot():
         text += "\n🌐 Завантажити або замовити нову можна на сайті ліцею."
         await message.answer(text, parse_mode='HTML')
 
-    # ── Профіль ───────────────────────────────────────────────────────────────
     @dp.message(Command('status'))
     @dp.message(F.text == "ℹ️ Мій профіль")
     async def cmd_profile(message: types.Message):
@@ -713,11 +692,9 @@ async def run_bot():
             parse_mode='HTML'
         )
 
-    # ── Текстовий ввід номеру телефону користувачем ──────────────────────────
     @dp.message(F.text)
     async def generic_text_handler(message: types.Message):
         text = message.text.strip()
-        # Перевірка чи це схоже на номер телефону (від 9 до 13 цифр)
         cleaned = clean_phone_number(text)
         if len(cleaned) >= 9 and len(cleaned) <= 12 and (cleaned.startswith('0') or cleaned.startswith('380')):
             conn = get_db_conn()
@@ -750,7 +727,6 @@ async def run_bot():
                 return
             conn.close()
 
-        # Якщо просто текст і не прив'язаний
         conn = get_db_conn()
         user = conn.execute('SELECT * FROM users WHERE telegram_id=?', (message.from_user.id,)).fetchone()
         conn.close()
@@ -766,18 +742,16 @@ async def run_bot():
                 reply_markup=build_main_keyboard(is_linked=True)
             )
 
-    # ── Запуск polling ────────────────────────────────────────────────────────
 
 async def _deadline_reminder_worker(bot: Bot):
     """Періодично перевіряє активні тести та надсилає нагадування учням за 24 год та за 2 год до дедлайну."""
     while True:
         try:
-            await asyncio.sleep(60)  # check every minute
+            await asyncio.sleep(60)
             conn = get_db_conn()
             now_dt = datetime.now()
             now_str = now_dt.strftime('%Y-%m-%dT%H:%M')
             
-            # Select tests with deadline in future that have not expired
             tests = conn.execute(
                 """SELECT t.id, t.title, t.deadline, t.class_id, s.name as subject_name
                    FROM tests t
@@ -796,13 +770,11 @@ async def _deadline_reminder_worker(bot: Bot):
                 if diff_seconds <= 0:
                     continue
 
-                # Remind within [23h50m .. 24h00m] or [1h50m .. 2h00m]
                 is_24h = (82800 <= diff_seconds <= 86400)
                 is_2h = (6600 <= diff_seconds <= 7200)
 
                 if is_24h or is_2h:
                     rem_label = "залишилось менше 24 годин" if is_24h else "залишилось лише 2 години!"
-                    # Find students in this class who have not finished the test
                     students = conn.execute(
                         """SELECT u.telegram_id, u.full_name
                            FROM users u

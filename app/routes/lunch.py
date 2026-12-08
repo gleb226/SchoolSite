@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 lunch_bp = Blueprint('lunch', __name__)
 
 
-# ── Утиліти ───────────────────────────────────────────────────────────────────
 
 def _make_token(student_id: int, day: str) -> str:
     secret = os.environ.get('SECRET_KEY', 'dev-secret')
@@ -51,13 +50,11 @@ def ensure_lunch_token(student_id: int, day: str = None) -> str | None:
         day = date.today().isoformat()
     db = get_db()
 
-    # Перевіряємо чи є запис у lunch_attendance
     att = db.execute(
         'SELECT present FROM lunch_attendance WHERE student_id=? AND date=?',
         (student_id, day)
     ).fetchone()
 
-    # Якщо вчитель явно відмітив як відсутній — токен не видаємо
     if att is not None and not att['present']:
         return None
 
@@ -101,8 +98,6 @@ def _send_qr_to_student(student_id: int, day: str, token: str):
         qr_bytes = _qr_png(token)
         student_name = student['full_name'] if student else ''
 
-        # Запускаємо в окремому потоці щоб не блокувати Flask
-        # і не конфліктувати з event loop бота
         import threading
 
         def _send_in_thread():
@@ -127,7 +122,6 @@ def _send_qr_to_student(student_id: int, day: str, token: str):
         logger.warning(f'Could not send QR to student {student_id}: {e}')
 
 
-# ── Маршрути ──────────────────────────────────────────────────────────────────
 
 @lunch_bp.route('/morning-roll', methods=['GET', 'POST'])
 @login_required
@@ -138,11 +132,9 @@ def morning_roll():
     db = get_db()
     today = date.today().isoformat()
 
-    # Вчитель бачить свій клас за замовчуванням
     classes = db.execute('SELECT * FROM classes ORDER BY name').fetchall()
     class_id = request.args.get('class_id', type=int)
     if not class_id and classes:
-        # Якщо це класний керівник — підставляємо його клас
         my_class = db.execute(
             'SELECT id FROM classes WHERE class_teacher_id=?', (user['id'],)
         ).fetchone()
@@ -169,7 +161,6 @@ def morning_roll():
         for s in students:
             sid = s['id']
             present = 1 if request.form.get(f'present_{sid}') else 0
-            # INSERT OR REPLACE — дозволяє перевідмічати
             db.execute(
                 '''INSERT INTO lunch_attendance (student_id, class_id, date, present, marked_by)
                    VALUES (?,?,?,?,?)
@@ -181,14 +172,12 @@ def morning_roll():
             )
             saved += 1
 
-            # Якщо присутній — генеруємо токен та надсилаємо QR
             if present:
                 token = ensure_lunch_token(sid, roll_date)
                 if token:
                     _send_qr_to_student(sid, roll_date, token)
                     notified += 1
             else:
-                # Видаляємо токен якщо є (учень відсутній)
                 db.execute(
                     'DELETE FROM lunch_tokens WHERE student_id=? AND date=? AND used=0',
                     (sid, roll_date)
@@ -198,7 +187,6 @@ def morning_roll():
         flash(f'Відмітку збережено ({saved} учнів). QR надіслано: {notified}.', 'success')
         return redirect(url_for('lunch.morning_roll', class_id=class_id))
 
-    # GET — завантажуємо учнів та поточний стан відмітки
     students_raw = db.execute(
         """SELECT u.id, u.full_name
            FROM users u JOIN student_classes sc ON u.id=sc.student_id
@@ -207,7 +195,6 @@ def morning_roll():
         (class_id,)
     ).fetchall() if class_id else []
 
-    # Поточний стан lunch_attendance для сьогодні
     att_map = {}
     if class_id:
         for row in db.execute(
@@ -216,7 +203,6 @@ def morning_roll():
         ).fetchall():
             att_map[row['student_id']] = row['present']
 
-    # Чи є токен / чи вже скористався
     token_map = {}
     if class_id:
         for row in db.execute(
@@ -231,7 +217,6 @@ def morning_roll():
     students = []
     for s in students_raw:
         sid = s['id']
-        # Якщо відмітки немає — за замовчуванням вважаємо присутнім (checkbox checked)
         present = att_map.get(sid, 1)
         tok = token_map.get(sid)
         students.append({
@@ -271,7 +256,6 @@ def get_qr_png(student_id: int):
     today = date.today().isoformat()
     token = ensure_lunch_token(student_id, today)
     if token is None:
-        # Відмічений відсутнім — повертаємо прозору 1x1 PNG
         abort(403)
     return Response(_qr_png(token), mimetype='image/png')
 
@@ -330,7 +314,6 @@ def send_qr_to_telegram(student_id: int):
     db = get_db()
     today = date.today().isoformat()
 
-    # Перевірка прав доступу
     if user['role'] == 'student' and user['id'] != student_id:
         abort(403)
     if user['role'] == 'parent':
@@ -384,7 +367,6 @@ def canteen():
         WHERE lt.date=? AND lt.used=1 ORDER BY lt.used_at DESC
     ''', (today,)).fetchall()
 
-    # Учні з ранковою відміткою "присутній" але ще не пообідали
     pending = db.execute('''
         SELECT u.full_name, c.name as class_name,
                la.present,
@@ -399,7 +381,6 @@ def canteen():
         ORDER BY c.name, u.full_name
     ''', (today,)).fetchall()
 
-    # Кількість класів що вже відмічені
     classes_marked = db.execute(
         'SELECT COUNT(DISTINCT class_id) as n FROM lunch_attendance WHERE date=?', (today,)
     ).fetchone()['n']

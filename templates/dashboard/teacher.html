@@ -6,7 +6,6 @@
     <p>Вітаємо, <strong>{{ current_user.full_name }}</strong>!</p>
 </div>
 
-<!-- Швидкі дії -->
 <div style="margin-bottom: 30px;">
     <h3 style="margin-bottom: 12px; color: #374151;">Що хочете зробити?</h3>
     <div style="display: flex; flex-wrap: wrap; gap: 12px;">
@@ -17,7 +16,7 @@
             {{ icons.icon('plus') }} Відмітити відвідуваність
         </a>
         <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-primary" style="font-size: 15px; padding: 10px 20px; background:#f59e0b;border-color:#f59e0b;">
-            🍽️ Ранкова відмітка харчування
+            {{ icons.icon('utensils') }} Ранкова відмітка харчування
         </a>
         <a href="{{ url_for('tests.create_test') }}" class="btn btn-outline" style="font-size: 15px; padding: 10px 20px;">
             {{ icons.icon('sparkles') }} Створити онлайн-тест
@@ -29,7 +28,7 @@
 </div>
 
 <div class="dashboard-grid">
-    <!-- Мої класи -->
+    
     <div class="dashboard-card">
         <h3>{{ icons.icon('school') }} Мої класи (класне керівництво)</h3>
         {% if classes %}
@@ -43,7 +42,6 @@
         {% endif %}
     </div>
 
-    <!-- Створені тести -->
     <div class="dashboard-card">
         <h3>{{ icons.icon('file-check') }} Мої тести</h3>
         {% if tests %}
@@ -71,7 +69,6 @@
     </div>
 </div>
 
-<!-- Останні оцінки -->
 <div class="dashboard-section" style="margin-top: 30px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
         <h3>{{ icons.icon('book') }} Останні виставлені оцінки</h3>

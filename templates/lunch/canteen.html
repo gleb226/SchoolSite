@@ -7,28 +7,27 @@
 <div class="container" style="max-width:750px;padding:20px 15px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
         <div>
-            <h1 style="font-size:22px;font-weight:700;margin:0 0 3px 0;">🍽️ Столова — облік харчування</h1>
+            <h1 style="font-size:22px;font-weight:700;margin:0 0 3px 0;">{{ icons.icon('utensils') }} Столова — облік харчування</h1>
             <p style="color:var(--text-muted);margin:0;font-size:13px;">{{ today }} · Відмітка видачі обідів</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-primary btn-sm">📋 Ранкова відмітка</a>
-            <a href="{{ url_for('lunch.report') }}" class="btn btn-outline btn-sm">📊 Звіт</a>
+            <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-primary btn-sm">{{ icons.icon('clipboard') }} Ранкова відмітка</a>
+            <a href="{{ url_for('lunch.report') }}" class="btn btn-outline btn-sm">{{ icons.icon('bar-chart') }} Звіт</a>
             <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline btn-sm">← Кабінет</a>
         </div>
     </div>
 
-    <!-- Статус ранкової відмітки -->
     <div class="card" style="padding:14px 18px;margin-bottom:16px;border-left:4px solid
         {% if classes_marked >= total_classes and total_classes > 0 %}#10b981{% elif classes_marked > 0 %}#f59e0b{% else %}#ef4444{% endif %};">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <div>
                 <div style="font-size:13.5px;font-weight:700;margin-bottom:2px;">
                     {% if classes_marked >= total_classes and total_classes > 0 %}
-                        ✅ Всі класи відмічені
+                        {{ icons.icon('check-circle') }} Всі класи відмічені
                     {% elif classes_marked > 0 %}
                         ⏳ Відмічено класів: {{ classes_marked }} / {{ total_classes }}
                     {% else %}
-                        ⚠️ Ранкова відмітка ще не зроблена
+                        {{ icons.icon('alert-triangle') }} Ранкова відмітка ще не зроблена
                     {% endif %}
                 </div>
                 <div style="font-size:12px;color:var(--text-muted);">
@@ -36,12 +35,11 @@
                 </div>
             </div>
             <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-outline btn-sm">
-                📋 Відмітити клас
+                {{ icons.icon('clipboard') }} Відмітити клас
             </a>
         </div>
     </div>
 
-    <!-- Статистика дня -->
     <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
         <div class="card" style="padding:12px 20px;flex:1;text-align:center;min-width:120px;">
             <div style="font-size:28px;font-weight:800;color:var(--primary);">{{ fed_count }}</div>
@@ -57,25 +55,22 @@
         </div>
     </div>
 
-    <!-- Результат сканування -->
     <div id="scan-result" style="display:none;margin-bottom:16px;"></div>
 
-    <!-- СКАНЕР КАМЕРИ ТА ФОТО -->
     <div class="card" style="padding:18px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-            <strong style="font-size:15px;">📷 Сканування QR-коду учня</strong>
+            <strong style="font-size:15px;">{{ icons.icon('camera') }} Сканування QR-коду учня</strong>
             <div style="display:flex;gap:8px;">
                 <button id="btn-start-cam" class="btn btn-primary btn-sm" onclick="toggleCamera()">
-                    🎥 Відео-сканер
+                    {{ icons.icon('video') }} Відео-сканер
                 </button>
                 <button class="btn btn-outline btn-sm" onclick="document.getElementById('file-qr-input').click()">
-                    📸 Фото з камери
+                    {{ icons.icon('camera') }} Фото з камери
                 </button>
                 <input type="file" id="file-qr-input" accept="image/*" capture="environment" style="display:none;" onchange="handleFileScan(this)">
             </div>
         </div>
 
-        <!-- Відеопотік -->
         <div id="cam-container" style="display:none;position:relative;margin-bottom:10px;text-align:center;background:#000;border-radius:10px;overflow:hidden;">
             <video id="cam-video" style="width:100%;max-height:320px;display:block;" autoplay playsinline></video>
             <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;height:200px;border:3px dashed #10b981;border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.35);"></div>
@@ -87,19 +82,17 @@
         </p>
     </div>
 
-    <!-- РУЧНЕ ВВЕДЕННЯ КОДУ -->
     <div class="card" style="padding:16px;margin-bottom:20px;">
-        <strong style="font-size:14px;">⌨️ Ввести код або токен вручну:</strong>
+        <strong style="font-size:14px;">{{ icons.icon('edit') }} Ввести код або токен вручну:</strong>
         <div style="display:flex;gap:8px;margin-top:10px;">
             <input type="text" id="manual-token" placeholder="Введіть або вставте код токена"
                    style="flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-family:monospace;font-size:14px;background:var(--surface);color:var(--text-main);">
             <button class="btn btn-primary" onclick="submitToken(document.getElementById('manual-token').value)">
-                ✓ Підтвердити
+                {{ icons.icon('check') }} Підтвердити
             </button>
         </div>
     </div>
 
-    <!-- СПИСОК: ОЧІКУЮТЬ ОБІДУ (З КНОПКОЮ ВИДАТИ В 1 КЛІК) -->
     {% if pending %}
     {% set waiting = pending | selectattr('used', 'equalto', 0) | list %}
     {% if waiting %}
@@ -108,7 +101,7 @@
             <h3 style="font-size:15px;font-weight:700;margin:0;">
                 ⏳ Очікують обіду ({{ waiting|length }})
             </h3>
-            <input type="text" id="student-search" placeholder="🔍 Швидкий пошук учня..." oninput="filterWaiting(this.value)"
+            <input type="text" id="student-search" placeholder="Швидкий пошук учня..." oninput="filterWaiting(this.value)"
                    style="padding:6px 12px;font-size:13px;border-radius:8px;border:1px solid var(--border);width:200px;">
         </div>
 
@@ -129,7 +122,7 @@
                         <td style="padding:9px 10px;text-align:center;">
                             <form method="POST" action="{{ url_for('lunch.mark_fed', student_id=r.id) }}" style="display:inline;">
                                 <button type="submit" class="btn btn-sm btn-success" style="font-size:12px;padding:4px 10px;">
-                                    ✓ Видати обід
+                                    {{ icons.icon('check') }} Видати обід
                                 </button>
                             </form>
                         </td>
@@ -142,10 +135,9 @@
     {% endif %}
     {% endif %}
 
-    <!-- Список пообідавших сьогодні -->
     {% if fed_today %}
     <div class="card" style="padding:18px;">
-        <h3 style="font-size:15px;font-weight:700;margin:0 0 12px 0;">✅ Пообідали сьогодні ({{ fed_count }})</h3>
+        <h3 style="font-size:15px;font-weight:700;margin:0 0 12px 0;">{{ icons.icon('check-circle') }} Пообідали сьогодні ({{ fed_count }})</h3>
         <div class="table-responsive">
             <table class="data-table" style="width:100%;border-collapse:collapse;font-size:13px;">
                 <thead>
@@ -187,9 +179,9 @@ function showResult(data) {
         margin-bottom:16px;
     `;
     if (isOk) {
-        div.innerHTML = `✅ <b>${data.message}</b><br>
+        div.innerHTML = `<svg class="icon"><use href="#icon-check-circle"></use></svg> <b>${data.message}</b><br>
             <span style="font-weight:400;">${data.name}${data.class ? ' · ' + data.class : ''} · Час: ${data.time}</span>`;
-        // Звуковий сигнал успіху
+
         try {
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
             const osc = ctx.createOscillator();
@@ -235,8 +227,8 @@ function toggleCamera() {
 async function startCamera() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         document.getElementById('cam-hint').innerHTML =
-            '⚠️ <b>Браузер блокує прямий відеопотік без HTTPS на цьому IP.</b><br>' +
-            'Натисніть кнопку <b>«📸 Фото з камери»</b> вище — вона працює завжди!';
+            '<b>Браузер блокує прямий відеопотік без HTTPS на цьому IP.</b><br>' +
+            'Натисніть кнопку <b>«Фото з камери»</b> вище — вона працює завжди!';
         return;
     }
 
@@ -254,11 +246,11 @@ async function startCamera() {
         btn.classList.remove('btn-primary');
         btn.classList.add('btn-outline');
         cameraActive = true;
-        document.getElementById('cam-hint').textContent = '🔍 Сканування... Тримайте QR-код у рамці';
+        document.getElementById('cam-hint').textContent = 'Сканування... Тримайте QR-код у рамці';
         scanLoop = setInterval(scanFrame, 250);
     } catch(e) {
         document.getElementById('cam-hint').innerHTML =
-            '⚠️ Камера недоступна (' + e.message + '). Скористайтесь кнопкою <b>«📸 Фото з камери»</b> або введіть код.';
+            'Камера недоступна (' + e.message + '). Скористайтесь кнопкою <b>«Фото з камери»</b> або введіть код.';
     }
 }
 
@@ -271,7 +263,7 @@ function stopCamera() {
     cameraActive = false;
     document.getElementById('cam-container').style.display = 'none';
     const btn = document.getElementById('btn-start-cam');
-    btn.textContent = '🎥 Відео-сканер';
+    btn.innerHTML = '<svg class="icon"><use href="#icon-video"></use></svg> Відео-сканер';
     btn.classList.remove('btn-outline');
     btn.classList.add('btn-primary');
     document.getElementById('cam-hint').textContent = 'Наведіть камеру на QR-код учня або сфотографуйте його.';
@@ -293,7 +285,6 @@ function scanFrame() {
     }
 }
 
-// Обробка фото з файлу / камери
 function handleFileScan(input) {
     if (!input.files || !input.files[0]) return;
     const file = input.files[0];
@@ -311,7 +302,7 @@ function handleFileScan(input) {
             if (code && code.data) {
                 submitToken(code.data);
             } else {
-                showResult({ok: false, error: '❌ Не вдалося розпізнати QR-код на цьому фото. Спробуйте ще раз.'});
+                showResult({ok: false, error: 'Не вдалося розпізнати QR-код на цьому фото. Спробуйте ще раз.'});
             }
         };
         img.src = e.target.result;

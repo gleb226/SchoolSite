@@ -9,12 +9,12 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
     <style>
         html[data-theme="dark"], html.dark-mode {
-            background-color: #0b1120 !important;
-            color: #f1f5f9 !important;
+            background-color: #07130f !important;
+            color: #ecfdf5 !important;
         }
         html[data-theme="dark"] body, html.dark-mode body {
-            background-color: #0b1120 !important;
-            color: #f1f5f9 !important;
+            background-color: #07130f !important;
+            color: #ecfdf5 !important;
         }
     </style>
     <script>
@@ -36,14 +36,12 @@
 <body>
 {{ icons.sprite() }}
 
-<!-- ── МОБІЛЬНИЙ OVERLAY ──────────────────────────────────────────────────── -->
 <div class="nav-overlay" id="nav-overlay" aria-hidden="true"></div>
 
-<!-- ── ШАПКА ─────────────────────────────────────────────────────────────── -->
 <header class="site-header">
     <div class="container">
         <div class="header-top">
-            <!-- Логотип -->
+            
             <a href="{{ url_for('public.index') }}" class="logo">
                 <span class="logo-icon">{{ icons.icon('school', 'icon icon-lg') }}</span>
                 <div class="logo-text">
@@ -52,7 +50,6 @@
                 </div>
             </a>
 
-            <!-- Дії (праворуч у шапці) -->
             <div class="header-actions">
                 {% if current_user %}
                     <span class="user-greeting">{{ icons.icon('user') }} <span class="user-name-text">{{ current_user.full_name }}</span></span>
@@ -63,13 +60,11 @@
                     <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-outline">Реєстрація</a>
                 {% endif %}
 
-                <!-- Кнопка перемикання теми -->
                 <button type="button" class="theme-toggle-btn" id="theme-toggle-btn" aria-label="Перемкнути темну тему" title="Перемкнути темну / світлу тему">
-                    <span class="theme-icon-light" aria-hidden="true">☀️</span>
-                    <span class="theme-icon-dark" aria-hidden="true">🌙</span>
+                    <span class="theme-icon-light" aria-hidden="true">{{ icons.icon('sun') }}</span>
+                    <span class="theme-icon-dark" aria-hidden="true">{{ icons.icon('moon') }}</span>
                 </button>
 
-                <!-- Бургер-кнопка (тільки мобільний) -->
                 <button class="burger-btn" id="burger-btn" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobile-nav">
                     <span class="burger-bar"></span>
                     <span class="burger-bar"></span>
@@ -79,7 +74,6 @@
         </div>
     </div>
 
-    <!-- Десктопна навігація -->
     <nav class="main-nav" aria-label="Головне меню">
         <div class="container">
             <ul class="nav-list">
@@ -102,11 +96,10 @@
     </nav>
 </header>
 
-<!-- ── МОБІЛЬНЕ МЕНЮ (sidebar) ───────────────────────────────────────────── -->
 <nav class="mobile-nav" id="mobile-nav" aria-label="Мобільне меню" aria-hidden="true">
     <div class="mobile-nav-header">
         <span class="mobile-nav-title">{{ icons.icon('school') }} Ліцей №3</span>
-        <button class="mobile-nav-close" id="mobile-nav-close" aria-label="Закрити меню">✕</button>
+        <button class="mobile-nav-close" id="mobile-nav-close" aria-label="Закрити меню">{{ icons.icon('x') }}</button>
     </div>
 
     {% if current_user %}
@@ -120,7 +113,7 @@
                 {% elif current_user.role == 'admin' %}Адміністратор
                 {% elif current_user.role == 'principal' %}Директор
                 {% elif current_user.role == 'parent' %}Батько/мати
-                {% elif current_user.role == 'superuser' %}⚡ Superuser
+                {% elif current_user.role == 'superuser' %}{{ icons.icon('zap') }} Superuser
                 {% else %}{{ current_user.role }}{% endif %}
             </div>
         </div>
@@ -128,33 +121,32 @@
     {% endif %}
 
     <ul class="mobile-nav-list">
-        <li><a href="{{ url_for('public.index') }}" {% if request.endpoint == 'public.index' %}class="active"{% endif %}>🏠 Головна</a></li>
-        <li><a href="{{ url_for('public.about') }}" {% if request.endpoint == 'public.about' %}class="active"{% endif %}>🏫 Про ліцей</a></li>
-        <li><a href="{{ url_for('public.teachers') }}" {% if request.endpoint == 'public.teachers' %}class="active"{% endif %}>👩‍🏫 Вчителі</a></li>
-        <li><a href="{{ url_for('public.news') }}" {% if request.endpoint == 'public.news' %}class="active"{% endif %}>📰 Новини</a></li>
-        <li><a href="{{ url_for('public.schedule') }}" {% if request.endpoint == 'public.schedule' %}class="active"{% endif %}>🔔 Розклад дзвінків</a></li>
-        <li><a href="{{ url_for('public.contacts') }}" {% if request.endpoint == 'public.contacts' %}class="active"{% endif %}>📍 Контакти</a></li>
-        <li><a href="{{ url_for('public.enrollment') }}" {% if request.endpoint == 'public.enrollment' %}class="active"{% endif %}>📝 Вступ до ліцею</a></li>
+        <li><a href="{{ url_for('public.index') }}" {% if request.endpoint == 'public.index' %}class="active"{% endif %}>{{ icons.icon('home') }} Головна</a></li>
+        <li><a href="{{ url_for('public.about') }}" {% if request.endpoint == 'public.about' %}class="active"{% endif %}>{{ icons.icon('school') }} Про ліцей</a></li>
+        <li><a href="{{ url_for('public.teachers') }}" {% if request.endpoint == 'public.teachers' %}class="active"{% endif %}>{{ icons.icon('users') }} Вчителі</a></li>
+        <li><a href="{{ url_for('public.news') }}" {% if request.endpoint == 'public.news' %}class="active"{% endif %}>{{ icons.icon('newspaper') }} Новини</a></li>
+        <li><a href="{{ url_for('public.schedule') }}" {% if request.endpoint == 'public.schedule' %}class="active"{% endif %}>{{ icons.icon('bell') }} Розклад дзвінків</a></li>
+        <li><a href="{{ url_for('public.contacts') }}" {% if request.endpoint == 'public.contacts' %}class="active"{% endif %}>{{ icons.icon('map-pin') }} Контакти</a></li>
+        <li><a href="{{ url_for('public.enrollment') }}" {% if request.endpoint == 'public.enrollment' %}class="active"{% endif %}>{{ icons.icon('edit') }} Вступ до ліцею</a></li>
 
         {% if current_user %}
         <li class="mobile-nav-divider"></li>
-        <li><a href="{{ url_for('dashboard.dashboard') }}" class="mobile-nav-highlight">🏠 Особистий кабінет</a></li>
-        <li><a href="{{ url_for('voting.list_votings') }}" {% if request.blueprint == 'voting' %}class="active"{% endif %}>🗳️ Скринька президента</a></li>
+        <li><a href="{{ url_for('dashboard.dashboard') }}" class="mobile-nav-highlight">{{ icons.icon('home') }} Особистий кабінет</a></li>
+        <li><a href="{{ url_for('voting.list_votings') }}" {% if request.blueprint == 'voting' %}class="active"{% endif %}>{{ icons.icon('vote') }} Скринька президента</a></li>
         {% if current_user.role in ('student', 'teacher', 'admin', 'principal', 'vice_principal', 'superuser') %}
-            <li><a href="{{ url_for('tests.list_tests') }}" {% if request.blueprint == 'tests' %}class="active"{% endif %}>📋 Тести</a></li>
+            <li><a href="{{ url_for('tests.list_tests') }}" {% if request.blueprint == 'tests' %}class="active"{% endif %}>{{ icons.icon('clipboard') }} Тести</a></li>
         {% endif %}
-            <li><a href="{{ url_for('materials.list_materials') }}" {% if request.blueprint == 'materials' %}class="active"{% endif %}>📄 Матеріали</a></li>
+            <li><a href="{{ url_for('materials.list_materials') }}" {% if request.blueprint == 'materials' %}class="active"{% endif %}>{{ icons.icon('file-text') }} Матеріали</a></li>
         <li class="mobile-nav-divider"></li>
-        <li><a href="{{ url_for('auth.logout') }}" class="mobile-nav-logout">🚪 Вийти</a></li>
+        <li><a href="{{ url_for('auth.logout') }}" class="mobile-nav-logout">{{ icons.icon('log-out') }} Вийти</a></li>
         {% else %}
         <li class="mobile-nav-divider"></li>
-        <li><a href="{{ url_for('auth.login') }}" class="mobile-nav-highlight">🔑 Увійти</a></li>
-        <li><a href="{{ url_for('auth.register') }}">📋 Реєстрація</a></li>
+        <li><a href="{{ url_for('auth.login') }}" class="mobile-nav-highlight">{{ icons.icon('key') }} Увійти</a></li>
+        <li><a href="{{ url_for('auth.register') }}">{{ icons.icon('clipboard') }} Реєстрація</a></li>
         {% endif %}
     </ul>
 </nav>
 
-<!-- ── ГОЛОВНИЙ КОНТЕНТ ───────────────────────────────────────────────────── -->
 <main class="main-content">
     <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -168,7 +160,6 @@
     </div>
 </main>
 
-<!-- ── ПІДВАЛ ─────────────────────────────────────────────────────────────── -->
 <footer class="site-footer">
     <div class="container">
         <div class="footer-grid">
@@ -205,7 +196,7 @@
 
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 <script>
-// ── Бургер-меню ──────────────────────────────────────────────────────────────
+
 (function() {
     const burgerBtn   = document.getElementById('burger-btn');
     const mobileNav   = document.getElementById('mobile-nav');
@@ -236,18 +227,15 @@
     closeBtn.addEventListener('click', closeMenu);
     overlay.addEventListener('click', closeMenu);
 
-    // Закрити при натисканні Escape
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeMenu();
     });
 
-    // Закрити при переході на посилання
     mobileNav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 })();
 
-// Theme toggle handler (Light / Dark mode)
 (function initTheme() {
-    // Light background colors that bleed through in dark mode (inline styles)
+
     const LIGHT_BG_PATTERNS = [
         ['#ffffff', '#131c31'], ['#fff', '#131c31'],
         ['#f8fafc', '#131c31'], ['#f1f5f9', '#1c2844'],
@@ -288,14 +276,13 @@
         document.documentElement.classList.toggle('dark-mode', !isDark);
         try { localStorage.setItem('theme', next); } catch (_) {}
         if (next === 'dark') { applyDarkInlineFixes(true); }
-        else { location.reload(); } // simplest way to restore original inline styles
+        else { location.reload(); }
     }
 
     document.querySelectorAll('.theme-toggle-btn').forEach(btn => {
         btn.addEventListener('click', toggleTheme);
     });
 
-    // Apply fixes on page load if dark mode is active
     if (document.documentElement.getAttribute('data-theme') === 'dark') {
         document.addEventListener('DOMContentLoaded', () => applyDarkInlineFixes(true));
     }

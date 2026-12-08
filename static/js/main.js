@@ -1,12 +1,9 @@
-/**
- * Main application JS for Uzhhorod Lyceum #3
- * Includes Modern Seamless Page Transitions (SPA-like multi-page navigation)
- */
+
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Auto dismiss flash alerts after 5 seconds
+
     initFlashAlerts();
-    // SPA-like smooth transitions between pages
+
     initInstantNavigation();
 });
 
@@ -21,18 +18,12 @@ function initFlashAlerts() {
     });
 }
 
-/**
- * Modern SPA-like Navigation (HTML5 PushState + Fetch + DOM morph)
- * Changes pages smoothly without full page reload.
- */
 function initInstantNavigation() {
     if (window._instantNavInitialized) return;
     window._instantNavInitialized = true;
 
-    // Check if browser supports modern APIs
     if (!window.fetch || !window.history || !window.DOMParser) return;
 
-    // Intercept clicks on links
     document.addEventListener('click', (e) => {
         const link = e.target.closest('a');
         if (!link) return;
@@ -40,7 +31,6 @@ function initInstantNavigation() {
         const href = link.getAttribute('href');
         if (!href) return;
 
-        // Skip non-navigational links
         if (
             href.startsWith('#') ||
             href.startsWith('javascript:') ||
@@ -53,7 +43,6 @@ function initInstantNavigation() {
             return;
         }
 
-        // Only handle internal links
         let url;
         try {
             url = new URL(href, window.location.origin);
@@ -62,7 +51,6 @@ function initInstantNavigation() {
         }
         if (url.origin !== window.location.origin) return;
 
-        // Never intercept active test-taking session or logout
         if (
             url.pathname.includes('/take') ||
             url.pathname.includes('/logout') ||
@@ -86,7 +74,6 @@ async function loadPage(urlStr, pushHistory) {
     if (_isNavigating) return;
     _isNavigating = true;
 
-    // Show subtle top loading indicator
     let bar = document.getElementById('spa-progress-bar');
     if (!bar) {
         bar = document.createElement('div');
@@ -106,7 +93,7 @@ async function loadPage(urlStr, pushHistory) {
         bar.style.width = '70%';
 
         if (!resp.ok) {
-            // Fallback to normal navigation on error
+
             window.location.href = urlStr;
             return;
         }
@@ -123,12 +110,10 @@ async function loadPage(urlStr, pushHistory) {
             return;
         }
 
-        // Update Title
         if (newDoc.title) {
             document.title = newDoc.title;
         }
 
-        // Smooth fade transition
         currentMain.style.transition = 'opacity 0.12s ease';
         currentMain.style.opacity = '0.3';
 
@@ -136,7 +121,6 @@ async function loadPage(urlStr, pushHistory) {
             currentMain.innerHTML = newMain.innerHTML;
             currentMain.style.opacity = '1';
 
-            // Update active menu links
             updateActiveMenu(urlStr);
 
             if (pushHistory) {
@@ -144,10 +128,8 @@ async function loadPage(urlStr, pushHistory) {
             }
             window.scrollTo({ top: 0, behavior: 'instant' });
 
-            // Re-execute scripts inside main content if any
             executeScripts(currentMain);
 
-            // Re-render KaTeX math if loaded
             if (window.renderMathInElement) {
                 try {
                     renderMathInElement(currentMain, {

@@ -49,14 +49,14 @@
         <p style="margin:0; color:var(--text-muted);">Конспекти, шпаргалки, довідники</p>
     </div>
     {% if current_user.role in ['teacher', 'admin', 'principal', 'vice_principal', 'superuser'] %}
-    <a href="{{ url_for('materials.create_material') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border:none;">
+    <a href="{{ url_for('materials.create_material') }}" class="btn btn-primary">
         + Створити матеріал
     </a>
     {% endif %}
 </div>
 
 <div class="docs-layout">
-    <!-- Sidebar -->
+    
     <div class="docs-sidebar">
         <a href="{{ url_for('materials.list_materials') }}{% if search_q %}?q={{ search_q }}{% endif %}"
            class="filter-btn {% if not class_filter %}active{% endif %}">Всі матеріали</a>
@@ -70,19 +70,18 @@
         {% if student_class_num %}
         <div class="filter-group-title">Мій клас</div>
         <a href="{{ url_for('materials.list_materials') }}?class={{ student_class_num }}"
-           class="filter-btn" style="color:#059669;font-weight:600;">📚 {{ student_class_num }} клас (мій)</a>
+           class="filter-btn" style="color:#059669;font-weight:600;">{{ icons.icon('book') }} {{ student_class_num }} клас (мій)</a>
         {% endif %}
     </div>
 
-    <!-- Main Content -->
     <div class="docs-content">
-        <!-- Search -->
+        
         <div class="search-box">
             <input type="text" id="live-search-mat" value="{{ search_q }}" placeholder="Швидкий пошук за назвою, темою, з друкарськими помилками..." autocomplete="off" style="flex:1;">
         </div>
         <div id="search-filter-hint-mat" class="search-hint" style="{% if not search_q %}display:none;{% endif %} margin-bottom:14px;">
             Знайдено матеріалів: <strong id="search-matched-count-mat">0</strong>
-            <button type="button" id="clear-search-btn-mat" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:12px; margin-left:8px; text-decoration:underline;">✕ Очистити</button>
+            <button type="button" id="clear-search-btn-mat" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:12px; margin-left:8px; text-decoration:underline;">{{ icons.icon('x') }} Очистити</button>
         </div>
 
         <script>
@@ -216,7 +215,7 @@
                 <h3 style="margin-bottom:8px; color:var(--text-main);">Матеріалів поки немає</h3>
                 <p style="margin-bottom:20px;">Натисніть «Створити матеріал» і AI допоможе вам підготувати конспект, шпаргалку або завдання за лічені секунди.</p>
                 {% if current_user.role in ['teacher', 'admin', 'principal', 'vice_principal', 'superuser'] %}
-                <a href="{{ url_for('materials.create_material') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border:none;">
+                <a href="{{ url_for('materials.create_material') }}" class="btn btn-primary">
                     + Створити перший матеріал
                 </a>
                 {% endif %}

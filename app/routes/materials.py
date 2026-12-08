@@ -39,7 +39,6 @@ def _update_material_fts(db, material_id, title, subject, content_md):
     db.execute('INSERT INTO materials_fts (material_id, title, subject, content) VALUES (?,?,?,?)',
                (material_id, title or '', subject or '', content_md or ''))
 
-# ── Prompt templates ───────────────────────────────────────────────────────────
 
 _GENERATE_PROMPT = """Ти — провідний вчитель та методист українського ліцею.
 Напиши ПОВНИЙ, САМОДОСТАТНІЙ НАВЧАЛЬНИЙ МАТЕРІАЛ у форматі Markdown для вчителя та учнів.
@@ -139,7 +138,6 @@ LENGTH_HINTS = {
 }
 
 
-# ── Helpers ────────────────────────────────────────────────────────────────────
 
 def _get_material_or_404(material_id: int, check_owner: bool = True):
     db   = get_db()
@@ -160,7 +158,6 @@ def _get_material_or_404(material_id: int, check_owner: bool = True):
     return dict(mat)
 
 
-# ── Routes ─────────────────────────────────────────────────────────────────────
 
 @materials_bp.route('/')
 @login_required
@@ -172,7 +169,6 @@ def list_materials():
 
     is_staff = user['role'] in ('teacher', 'admin', 'principal', 'vice_principal', 'superuser')
 
-    # ── For students: default to their own class ──────────────────────────
     student_class_num = None
     if user['role'] == 'student' and not class_filter and not search_q:
         sc = db.execute(
@@ -185,7 +181,6 @@ def list_materials():
                 student_class_num = m.group(1)
                 class_filter = student_class_num
 
-    # ── Base query ────────────────────────────────────────────────────────
     params = []
     where_clauses = []
 
@@ -194,15 +189,12 @@ def list_materials():
             where_clauses.append('m.teacher_id = ?')
             params.append(user['id'])
     else:
-        # Students/parents see only published materials
         where_clauses.append('m.is_published = 1')
 
-    # ── Class filter ──────────────────────────────────────────────────────
     if class_filter:
         where_clauses.append('m.class_level LIKE ?')
         params.append(f'{class_filter}%')
 
-    # ── Search: FTS5 trigram with fallback to LIKE ────────────────────────
     if search_q and len(search_q) >= 2:
         try:
             fts_rows = db.execute(
@@ -296,7 +288,6 @@ def create_material():
 @login_required
 def view_material(material_id: int):
     user = g.current_user
-    # Students/parents can view published materials
     check = user['role'] not in ('student', 'parent', 'class_president', 'school_president')
     mat = _get_material_or_404(material_id, check_owner=check)
     if not mat:
@@ -369,7 +360,6 @@ def delete_material(material_id: int):
     return redirect(url_for('materials.list_materials'))
 
 
-# ── API endpoints ──────────────────────────────────────────────────────────────
 
 @materials_bp.route('/api/generate', methods=['POST'])
 @login_required
@@ -410,12 +400,10 @@ def api_generate():
     )
     try:
         md = llm_generate(prompt, task='materials')
-        # Strip any accidental code fences at top level
         md = re.sub(r'^```(?:markdown)?\s*\n', '', md, flags=re.IGNORECASE)
         md = re.sub(r'\n```\s*$', '', md)
         md = md.strip()
 
-        # ── Per-section empty fill-in ──────────────────────────────────────────
         def _detect_empty_sections(text: str) -> list[tuple[int, str, int]]:
             """
             Find lines that announce content but have nothing after them.
@@ -433,7 +421,6 @@ def api_generate():
                 if not s:
                     i += 1
                     continue
-                # Count consecutive blank lines immediately after this line
                 j = i + 1
                 blank_count = 0
                 while j < len(lines) and not lines[j].strip():
@@ -446,7 +433,6 @@ def api_generate():
                 is_problem = bool(re.match(r'^Задача\s+\d+', s, re.IGNORECASE))
                 is_section_like = is_header or is_bold_title or is_problem
 
-                # Check if next non-empty line is a bullet item or next header/colon/end
                 next_is_bullet = False
                 next_is_header_or_end = False
                 if j >= len(lines):
@@ -461,7 +447,6 @@ def api_generate():
                         or (nj_s.endswith(':') and len(nj_s) < 100)
                     )
 
-                # Build human-readable title
                 title = re.sub(r'^#+\s*', '', s)
                 title = re.sub(r'^\d+[\.\)]\s*', '', title)
                 title = re.sub(r'\*+', '', title).rstrip(':').strip()
@@ -470,13 +455,9 @@ def api_generate():
                     i += 1
                     continue
 
-                # Empty colon intro (e.g. "...визначальних етапів:" or "Розв'язання:")
                 is_empty_colon = ends_with_colon and not next_is_bullet and (next_is_header_or_end or blank_count >= 1)
                 is_empty_section = is_section_like and (blank_count >= 2 or next_is_header_or_end)
-                # Also catch colon-ending lines where next content is a new section (no actual list followed)
                 if ends_with_colon and not next_is_bullet and not is_empty_colon:
-                    # If the colon line is NOT a section header but looks like an intro phrase,
-                    # and the very next non-empty line is another section header — mark it too
                     if j < len(lines):
                         nj_s2 = lines[j].strip()
                         if nj_s2.startswith('#') or bool(re.match(r'^Задача\s+\d+', nj_s2, re.IGNORECASE)):
@@ -495,7 +476,6 @@ def api_generate():
                 f'{[t for _, t, _ in empty_secs]}'
             )
 
-            # Fill each detected empty section cleanly and directly (up to 10)
             lines = md.splitlines()
             for line_idx, sec_title, full_line in reversed(empty_secs[:10]):
                 ctx_start = max(0, line_idx - 5)
@@ -545,9 +525,7 @@ def api_generate():
                     logger.warning(f"Fill '{sec_title}' failed: {fe}")
 
             md = '\n'.join(lines)
-        # ── End per-section fill-in ────────────────────────────────────────────
 
-        # Collapse excess empty lines (e.g. 4-10 consecutive blanks -> 2)
         md = re.sub(r'\n{3,}', '\n\n', md).strip()
 
         img_url = None
@@ -556,8 +534,6 @@ def api_generate():
             try:
                 from app.ai import generate_material_illustration
 
-                # If AI didn't place any {{IMAGE}} placeholders, inject them
-                # automatically after every 2nd ## heading (max 3 total)
                 if '{{IMAGE}}' not in md:
                     heading_positions = [m.start() for m in re.finditer(r'\n## ', md)]
                     insert_after = heading_positions[1::2][:3]
@@ -570,7 +546,6 @@ def api_generate():
                         md = md[:insert_pos] + '\n\n{{IMAGE}}' + md[insert_pos:]
                         offset += len('\n\n{{IMAGE}}')
 
-                # Replace each {{IMAGE}} with a real fetched image URL (max 3)
                 replaced_count = 0
 
                 def _replace_img(match):
@@ -629,29 +604,25 @@ def api_format():
 def api_ocr():
     """OCR handwritten/printed photo → clean Markdown."""
     data      = request.get_json() or {}
-    image_b64_full = data.get('image', '')  # data:image/jpeg;base64,...
+    image_b64_full = data.get('image', '')
 
     if not image_b64_full:
         return jsonify({'error': 'Немає зображення'}), 400
 
-    # Strip data URL prefix
     if ',' in image_b64_full:
         image_b64 = image_b64_full.split(',', 1)[1]
     else:
         image_b64 = image_b64_full
 
-    # Validate size (~5MB base64 → ~3.75MB binary)
     if len(image_b64) > 7_000_000:
         return jsonify({'error': 'Зображення занадто велике (максимум 5 МБ)'}), 400
 
     try:
-        # Step 1: OCR → raw text
         raw_text = llm_ocr(image_b64, hint='Рукописний навчальний матеріал')
 
         if not raw_text.strip():
             return jsonify({'error': 'Не вдалося розпізнати текст на фото'}), 400
 
-        # Step 2: Format raw OCR → clean Markdown
         prompt = _OCR_TO_MD_PROMPT.format(ocr_text=raw_text[:15_000])
         md = llm_generate(prompt, task='materials')
         md = re.sub(r'^```(?:markdown)?\s*\n', '', md, flags=re.IGNORECASE)

@@ -212,7 +212,6 @@ def mark_attendance():
                 db.commit()
                 success = 'Відвідуваність відмічено'
 
-                # Notify parents when student is absent or late
                 if status in ('absent', 'late'):
                     try:
                         student = db.execute('SELECT full_name FROM users WHERE id=?', (student_id,)).fetchone()

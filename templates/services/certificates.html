@@ -5,7 +5,7 @@
 <div class="container" style="max-width: 950px; padding: 25px 15px;">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
         <div>
-            <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">📑 Електронні довідки від школи</h1>
+            <h1 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">{{ icons.icon('file-text') }} Електронні довідки від школи</h1>
             <p style="color: var(--text-muted); margin: 0; font-size: 14px;">Замовляйте офіційні довідки ліцею онлайн без черг та очікувань</p>
         </div>
         <div>
@@ -13,10 +13,9 @@
         </div>
     </div>
 
-    <!-- Форма замовлення довідки (для учнів та батьків) -->
     <div class="card" style="margin-bottom: 25px; border-left: 4px solid var(--primary); padding: 20px;">
         <h2 style="font-size: 18px; font-weight: 700; margin-top: 0; margin-bottom: 15px;">
-            📝 Замовити нову довідку
+            {{ icons.icon('edit') }} Замовити нову довідку
         </h2>
 
         <form method="POST" action="{{ url_for('services.certificate_create') }}">
@@ -57,15 +56,14 @@
             </div>
 
             <button type="submit" class="btn btn-primary" style="padding: 10px 22px; font-weight: 600;">
-                ✉️ Подати заяву на довідку
+                {{ icons.icon('mail') }} Подати заяву на довідку
             </button>
         </form>
     </div>
 
-    <!-- Список заяв та виданих довідок -->
     <div class="card" style="padding: 20px;">
         <h2 style="font-size: 18px; font-weight: 700; margin-top: 0; margin-bottom: 15px;">
-            {% if is_staff %}📋 Усі заяви на довідки{% else %}📑 Мої довідки та заяви{% endif %}
+            {% if is_staff %}{{ icons.icon('clipboard') }} Усі заяви на довідки{% else %}{{ icons.icon('file-text') }} Мої довідки та заяви{% endif %}
         </h2>
 
         {% if requests %}
@@ -103,15 +101,15 @@
                         <td style="padding: 12px; text-align: center; white-space: nowrap;">
                             {% if r.status == 'approved' %}
                             <a href="{{ url_for('services.certificate_view', cert_id=r.id) }}" target="_blank" class="btn btn-sm btn-outline" style="font-size: 12px; display: inline-flex; align-items: center; gap: 4px;">
-                                🖨️ Відкрити / Друк
+                                {{ icons.icon('printer') }} Відкрити / Друк
                             </a>
                             {% elif is_staff and r.status == 'pending' %}
                             <form method="POST" action="{{ url_for('services.certificate_action', cert_id=r.id) }}" style="display: inline-flex; gap: 6px;">
                                 <button type="submit" name="action" value="approve" class="btn btn-sm btn-success" style="font-size: 12px;">
-                                    ✓ Схвалити
+                                    {{ icons.icon('check') }} Схвалити
                                 </button>
                                 <button type="submit" name="action" value="reject" class="btn btn-sm btn-outline" style="font-size: 12px; color: #ef4444;">
-                                    ✕
+                                    {{ icons.icon('x') }}
                                 </button>
                             </form>
                             {% else %}

@@ -299,7 +299,6 @@ def init_db():
         except Exception:
             pass
 
-    # lunch_attendance (create if missing — safe to run multiple times)
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS lunch_attendance (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -313,7 +312,6 @@ def init_db():
         );
     """)
 
-    # test_sessions tables (create if missing — safe to run multiple times)
     conn.executescript("""
         CREATE TABLE IF NOT EXISTS test_sessions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -344,7 +342,6 @@ def init_db():
     except Exception:
         pass
 
-    # Ensure full school subjects list
     all_school_subjects = [
         'Українська мова', 'Українська література', 'Зарубіжна література',
         'Англійська мова', 'Чеська мова',
@@ -447,7 +444,7 @@ def init_db():
                     email='gmedvede226@gmail.com',
                     password_hash=?,
                     role='superuser',
-                    full_name='Гліб Медведєв',
+                    full_name='Глєб Медведєв',
                     phone='+380990571770',
                     is_approved=1,
                     is_active=1,
@@ -462,7 +459,7 @@ def init_db():
                 '''INSERT INTO users 
                     (username, email, password_hash, role, full_name, phone, telegram_id, telegram_username, is_approved, is_active)
                 VALUES 
-                    ('medleb', 'gmedvede226@gmail.com', ?, 'superuser', 'Гліб Медведєв', '+380990571770', 513546547, 'medleb7', 1, 1)''',
+                    ('medleb', 'gmedvede226@gmail.com', ?, 'superuser', 'Глєб Медведєв', '+380990571770', 513546547, 'medleb7', 1, 1)''',
                 (pw_hash,)
             )
             su_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
@@ -476,7 +473,6 @@ def init_db():
         conn.commit()
     except Exception as e:
         logger.warning(f"Failed to ensure superuser in 11-A: {e}")
-    # ── FTS5 full-text search tables (trigram tokenizer for typo tolerance) ──
     try:
         conn.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS materials_fts USING fts5(
             material_id UNINDEXED,
@@ -492,12 +488,10 @@ def init_db():
             topic,
             tokenize='trigram'
         )""")
-        # Sync materials FTS
         conn.execute('DELETE FROM materials_fts')
         for row in conn.execute('SELECT id, title, subject, content_md FROM materials').fetchall():
             conn.execute('INSERT INTO materials_fts (material_id, title, subject, content) VALUES (?,?,?,?)',
                          (row[0], row[1] or '', row[2] or '', row[3] or ''))
-        # Sync tests FTS
         conn.execute('DELETE FROM tests_fts')
         for row in conn.execute('SELECT id, title, description, topic FROM tests WHERE is_practice = 0 OR is_practice IS NULL').fetchall():
             conn.execute('INSERT INTO tests_fts (test_id, title, description, topic) VALUES (?,?,?,?)',
@@ -505,7 +499,6 @@ def init_db():
     except Exception as e:
         logger.warning(f'FTS5 init skipped: {e}')
 
-    # ── Model cache table (auto-updating AI model registry) ─────────────────
     conn.execute("""CREATE TABLE IF NOT EXISTS model_cache (
         provider TEXT PRIMARY KEY,
         models   TEXT NOT NULL,
@@ -519,7 +512,7 @@ def init_db():
 
 def sync_materials_fts(db):
     """Re-sync a single material into the FTS index (call after insert/update/delete)."""
-    pass  # handled inline in routes via DELETE + INSERT
+    pass
 
 
 def seed_data():
@@ -542,7 +535,7 @@ def seed_data():
         return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
 
     users = [
-        ('gmedvedev', 'gmedvede226@gmail.com', hash_pw(os.environ.get('SUPERUSER_PASSWORD', 'gmedvedev123')), 'superuser', 'Гліб Медведєв', '+380990571770', 1, 1),
+        ('gmedvedev', 'gmedvede226@gmail.com', hash_pw(os.environ.get('SUPERUSER_PASSWORD', 'gmedvedev123')), 'superuser', 'Глєб Медведєв', '+380990571770', 1, 1),
         ('admin', 'admin@school3.uz.ua', hash_pw('admin123'), 'admin', 'Адміністратор Системи', '+380312000001', 1, 1),
         ('teacher1', 'teacher1@school3.uz.ua', hash_pw('teacher123'), 'teacher', 'Коваль Ірина Василівна', '+380312000002', 1, 1),
         ('student1', 'student1@school3.uz.ua', hash_pw('student123'), 'student', 'Петренко Олексій Іванович', '+380312000003', 1, 1),
@@ -734,7 +727,7 @@ def seed_data():
                     email='gmedvede226@gmail.com',
                     password_hash=?,
                     role='superuser',
-                    full_name='Гліб Медведєв',
+                    full_name='Глєб Медведєв',
                     phone='+380990571770',
                     is_approved=1,
                     is_active=1,
@@ -749,7 +742,7 @@ def seed_data():
                 '''INSERT INTO users 
                     (username, email, password_hash, role, full_name, phone, telegram_id, telegram_username, is_approved, is_active)
                 VALUES 
-                    ('medleb', 'gmedvede226@gmail.com', ?, 'superuser', 'Гліб Медведєв', '+380990571770', 513546547, 'medleb7', 1, 1)''',
+                    ('medleb', 'gmedvede226@gmail.com', ?, 'superuser', 'Глєб Медведєв', '+380990571770', 513546547, 'medleb7', 1, 1)''',
                 (pw_hash,)
             )
             su_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]

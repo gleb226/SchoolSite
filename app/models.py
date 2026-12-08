@@ -14,7 +14,6 @@ class UserModel:
     @staticmethod
     def get_by_username(username):
         db = get_db()
-        # Підтримує логін як по username так і по email
         row = db.execute(
             'SELECT * FROM users WHERE username=? OR email=?', (username, username)
         ).fetchone()

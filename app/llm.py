@@ -41,12 +41,10 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-# ── Read all API keys from environment ────────────────────────────────────────
 
 def _keys(prefix: str) -> list[str]:
     """Read KEY_1, KEY_2, KEY_3 for a given prefix. Skip empty."""
     result = []
-    # Also check without suffix for backward compat
     base = os.environ.get(prefix, '').strip()
     if base:
         result.append(base)
@@ -66,7 +64,6 @@ GEMINI_FALLBACKS  = [m.strip() for m in
                      os.environ.get('GEMINI_FALLBACK_MODELS', 'gemini-3.1-flash-lite,gemini-flash-latest,gemini-3.5-flash,gemini-3.6-flash,gemini-3.8-flash').split(',')
                      if m.strip()]
 
-# Best free/cheap OpenRouter models (in priority order)
 OPENROUTER_MODELS = [
     m.strip() for m in os.environ.get(
         'OPENROUTER_MODELS',
@@ -77,7 +74,6 @@ OPENROUTER_MODELS = [
     ).split(',') if m.strip()
 ]
 
-# Best free Groq models (supported by Groq API)
 GROQ_MODELS = [
     m.strip() for m in os.environ.get(
         'GROQ_MODELS',
@@ -93,7 +89,6 @@ RETRIES    = int(os.environ.get('LLM_RETRIES', '1'))
 BOT_TOKEN  = os.environ.get('BOT_TOKEN', '').strip()
 ADMIN_TG   = os.environ.get('ADMIN_TELEGRAM_ID', '').strip()
 
-# ── Telegram alert ─────────────────────────────────────────────────────────────
 
 def _tg_alert(message: str) -> None:
     """Send a Telegram message to the admin. Fire-and-forget."""
@@ -116,7 +111,6 @@ def _tg_alert(message: str) -> None:
         logger.warning(f'TG alert failed: {ex}')
 
 
-# ── Provider implementations ───────────────────────────────────────────────────
 
 def _call_gemini(prompt: str, api_key: str, model: str,
                  json_mode: bool = False, image_b64: str | None = None,
@@ -154,7 +148,6 @@ def _call_gemini(prompt: str, api_key: str, model: str,
         if text:
             if finish_reason == 'MAX_TOKENS':
                 logger.warning(f'Gemini {model}: MAX_TOKENS truncation, len={len(text)}')
-                # Return partial text — better than failing over to a rate-limited slot
                 return text
             return text
     raise RuntimeError(f'Gemini {model}: no text in response')
@@ -232,7 +225,6 @@ def _call_groq(prompt: str, api_key: str, model: str,
     return content
 
 
-# ── Failover engine ────────────────────────────────────────────────────────────
 
 class _ProviderSlot:
     __slots__ = ('name', 'fn', 'key', 'model')
@@ -249,7 +241,7 @@ class _ProviderSlot:
 
 _MODELS_INITIALIZED = False
 _LAST_REFRESH = 0
-_REFRESH_INTERVAL = 24 * 3600  # 24 hours in seconds
+_REFRESH_INTERVAL = 24 * 3600
 
 
 def _load_model_cache():
@@ -309,7 +301,6 @@ def _discover_models_from_apis():
     """Fetch the latest available models from provider APIs and update in-memory lists."""
     global GEMINI_FALLBACKS, OPENROUTER_MODELS, GROQ_MODELS
 
-    # Dynamic Gemini models
     if GEMINI_KEYS:
         try:
             url = f'https://generativelanguage.googleapis.com/v1beta/models?key={GEMINI_KEYS[0]}'
@@ -333,7 +324,6 @@ def _discover_models_from_apis():
         except Exception as ex:
             logger.warning(f"Dynamic Gemini model fetch failed: {ex}")
 
-    # Dynamic OpenRouter models (find free ones)
     if OPENROUTER_KEYS:
         try:
             url = 'https://openrouter.ai/api/v1/models'
@@ -351,7 +341,6 @@ def _discover_models_from_apis():
         except Exception as ex:
             logger.warning(f"Dynamic OpenRouter model fetch failed: {ex}")
 
-    # Dynamic Groq models
     if GROQ_KEYS:
         try:
             url = 'https://api.groq.com/openai/v1/models'
@@ -382,10 +371,8 @@ def _init_dynamic_models():
         return
     _MODELS_INITIALIZED = True
 
-    # 1. Fast path: load from DB cache (instant, no network calls)
     _load_model_cache()
 
-    # 2. Refresh from APIs — this updates the lists with the latest models
     import threading
     def _bg_refresh():
         import time
@@ -393,7 +380,6 @@ def _init_dynamic_models():
         _save_model_cache()
         _LAST_REFRESH = time.time()
 
-    # Run refresh in a daemon thread so it doesn't block the first request
     t = threading.Thread(target=_bg_refresh, daemon=True)
     t.start()
 
@@ -402,22 +388,18 @@ def _build_slots(task: str = 'default') -> list[_ProviderSlot]:
     _init_dynamic_models()
     slots: list[_ProviderSlot] = []
 
-    # Gemini slots — best for Ukrainian language, JSON, OCR
     gemini_models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACKS if m != GEMINI_MODEL]
     for key in GEMINI_KEYS:
         for model in gemini_models:
             slots.append(_ProviderSlot('Gemini', _call_gemini, key, model))
 
-    # If task is OCR → Gemini only (Vision required)
     if task in ('ocr',):
-        return slots  # Gemini only
+        return slots
 
-    # OpenRouter slots
     for key in OPENROUTER_KEYS:
         for model in OPENROUTER_MODELS:
             slots.append(_ProviderSlot('OpenRouter', _call_openrouter, key, model))
 
-    # Groq slots
     for key in GROQ_KEYS:
         for model in GROQ_MODELS:
             slots.append(_ProviderSlot('Groq', _call_groq, key, model))
@@ -457,7 +439,6 @@ def llm_generate(prompt: str, task: str = 'default',
     if not slots:
         raise RuntimeError('No LLM API keys configured. Add at least GEMINI_API_KEY to .env')
 
-    # Materials need more tokens — lecture notes can be 2000+ words
     gemini_max_tokens = 8192 if task == 'materials' else 4096
 
     errors: list[str] = []
@@ -471,7 +452,7 @@ def llm_generate(prompt: str, task: str = 'default',
                         kwargs['image_b64'] = image_b64
                 result = slot.fn(prompt, slot.key, slot.model, **kwargs)
                 if result:
-                    if errors:  # recovered after failures
+                    if errors:
                         logger.info(f'LLM succeeded on {slot} after {len(errors)} failures')
                     return result
             except urllib.error.HTTPError as ex:
@@ -480,9 +461,9 @@ def llm_generate(prompt: str, task: str = 'default',
                 logger.warning(f'LLM {err} (attempt {attempt+1})')
                 errors.append(err)
                 if ex.code in (401, 403, 404):
-                    break  # Bad key or model not found — skip all attempts for this slot
+                    break
                 if ex.code in (429, 500, 502, 503, 504):
-                    break  # Service unavailable or quota — immediately fallback to the next model slot!
+                    break
             except (TimeoutError, socket.timeout) as ex:
                 err = f'{slot} timeout: {ex}'
                 logger.warning(f'LLM {err} (attempt {attempt+1})')
@@ -507,7 +488,6 @@ def llm_generate(prompt: str, task: str = 'default',
                 errors.append(err)
                 break
 
-    # All providers failed
     summary = f'Всі AI-провайдери недоступні! Перевірте API ключі.\n{chr(10).join(errors[-6:])}'
     logger.error(summary)
     _tg_alert(summary)
@@ -544,23 +524,19 @@ def llm_ocr(image_b64: str, hint: str = '') -> str:
     return llm_generate(prompt, task='ocr', image_b64=image_b64)
 
 
-# ── JSON repair helpers ────────────────────────────────────────────────────────
 
 def _parse_json_response(raw: str) -> dict:
     text = raw.strip()
-    # Strip markdown fences
     if text.startswith('```'):
         text = re.sub(r'^```(?:json)?\s*', '', text, flags=re.IGNORECASE)
         text = re.sub(r'\s*```$', '', text)
     text = text.strip()
 
-    # Fast path
     try:
         return json.loads(text)
     except json.JSONDecodeError:
         pass
 
-    # Trim to last complete {...} block
     start, end = text.find('{'), text.rfind('}')
     if start != -1 and end > start:
         try:
@@ -568,7 +544,6 @@ def _parse_json_response(raw: str) -> dict:
         except json.JSONDecodeError:
             pass
 
-    # Attempt truncation repair
     if start != -1:
         repaired = _repair_truncated_json(text[start:])
         if repaired is not None:
@@ -609,9 +584,6 @@ def _repair_truncated_json(fragment: str) -> dict | None:
         return None
 
 
-# ── Backward-compat shim (used by existing ai.py code) ───────────────────────
-# ai.py calls call_gemini() directly; we keep that working but also allow
-# new code to use llm_generate() for multi-provider support.
 
 def get_provider_status() -> list[dict]:
     """Returns a list of configured providers and key counts — for admin UI."""

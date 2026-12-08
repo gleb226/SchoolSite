@@ -1,8 +1,5 @@
-/**
- * Diary & Attendance helpers
- */
 
-// Helper to calculate student GPA (середній бал)
+
 function calculateGPA() {
     const badges = document.querySelectorAll('.grade-badge');
     if (!badges.length) return null;

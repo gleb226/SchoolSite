@@ -7,7 +7,7 @@
         <p style="margin:0; color:var(--text-muted);">Контрольні роботи, оцінювання та тренажер</p>
     </div>
     {% if current_user.role in ('superuser', 'teacher', 'class_teacher', 'admin', 'principal', 'vice_principal') %}
-    <a href="{{ url_for('tests.create_test') }}" class="btn btn-primary" style="background: linear-gradient(135deg, #4f46e5, #3b82f6); border:none;">
+    <a href="{{ url_for('tests.create_test') }}" class="btn btn-primary">
         + Створити тест
     </a>
     {% endif %}
@@ -41,7 +41,7 @@
 </style>
 
 <div class="docs-layout">
-    <!-- Sidebar -->
+    
     <div class="docs-sidebar">
         <a href="{{ url_for('tests.list_tests') }}{% if search_q %}?q={{ search_q }}{% endif %}"
            class="filter-btn {% if not class_filter %}active{% endif %}">Всі тести</a>
@@ -53,15 +53,14 @@
         {% endfor %}
     </div>
 
-    <!-- Main Content -->
     <div class="docs-content">
-        <!-- Search -->
+        
         <div class="search-box">
             <input type="text" id="live-search-input" value="{{ search_q }}" placeholder="Швидкий пошук тесту (за назвою, темою, з друкарськими помилками)..." autocomplete="off" style="flex:1;">
         </div>
         <div id="search-filter-hint" class="search-hint" style="{% if not search_q %}display:none;{% endif %} margin-bottom:14px;">
             Знайдено тестів: <strong id="search-matched-count">0</strong>
-            <button type="button" id="clear-search-btn" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:12px; margin-left:8px; text-decoration:underline;">✕ Очистити</button>
+            <button type="button" id="clear-search-btn" style="background:none; border:none; color:var(--primary); cursor:pointer; font-size:12px; margin-left:8px; text-decoration:underline;">{{ icons.icon('x') }} Очистити</button>
         </div>
 
         <script>
@@ -79,7 +78,6 @@
                 return tri;
             }
 
-            // Trigram similarity score between query word and target word
             function wordSimilarity(q, target) {
                 q = normalizeWord(q);
                 target = normalizeWord(target);
@@ -103,7 +101,6 @@
                 const tWords = text.toLowerCase().split(/\s+/).filter(w => w.length > 0);
                 if (!qWords.length) return true;
 
-                // Every word in query should match at least one word in text (exact, substring or similarity >= 0.35)
                 return qWords.every(qw => {
                     const cleanQw = normalizeWord(qw);
                     return tWords.some(tw => {
@@ -155,7 +152,6 @@
         })();
         </script>
 
-        <!-- Секція для учнів: AI-Тренувальні тести за темами -->
         {% if current_user.role == 'student' %}
         <div class="card" style="margin-bottom: 30px; border-left: 5px solid #10b981; background: #f0fdf4;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -249,7 +245,7 @@
                                 {{ t.title }}
                                 {% if t.variant_count and t.variant_count > 1 %}
                                     <span style="font-size:12px; font-weight:600; padding:2px 8px; background:#eef2ff; color:#4338ca; border-radius:12px; border:1px solid #c7d2fe; margin-left:8px; vertical-align:middle;">
-                                        🎲 {{ t.variant_count }} варіанти
+                                        {{ icons.icon('shuffle') }} {{ t.variant_count }} варіанти
                                     </span>
                                 {% endif %}
                             </h3>
@@ -276,9 +272,9 @@
                                 <form method="POST" action="{{ url_for('session.create_session', test_id=t.id) }}" style="display:inline;">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <button type="submit" class="btn btn-sm btn-primary"
-                                            style="background:linear-gradient(135deg,#059669,#10b981); border:none;"
+                                            style="background:#047857;border:1.5px solid #047857;"
                                             title="Відкрити сесію — учні приєднуються за QR-кодом або кодом">
-                                        📡 Сесія на уроці
+                                        {{ icons.icon('radio') }} Сесія на уроці
                                     </button>
                                 </form>
                                 <a href="{{ url_for('tests.preview_test', test_id=t.id) }}" class="btn btn-sm btn-outline">Переглянути</a>
@@ -289,7 +285,7 @@
                                     <button type="submit" class="btn btn-sm"
                                             style="background:#dc2626; color:#fff; border:none; border-radius:6px; padding:4px 10px; cursor:pointer;"
                                             title="Видалити тест назавжди">
-                                        🗑 Видалити
+                                        {{ icons.icon('trash') }} Видалити
                                     </button>
                                 </form>
                             {% endif %}

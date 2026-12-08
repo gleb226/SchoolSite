@@ -37,7 +37,6 @@ def login():
             password = request.form.get('password', '')
             user = UserModel.get_by_username(username)
             if not user and '@' not in username:
-                # Якщо раптом ввели email або username в іншому регістрі
                 db = get_db()
                 row = db.execute('SELECT * FROM users WHERE LOWER(username)=LOWER(?) OR LOWER(email)=LOWER(?)', (username, username)).fetchone()
                 if row:
@@ -102,7 +101,6 @@ def register():
                 if existing:
                     error = 'Користувач з таким логіном або email вже існує'
                 else:
-                    # Перевіряємо, чи є вже суперадмін в системі
                     has_superuser = db.execute("SELECT 1 FROM users WHERE role = 'superuser' LIMIT 1").fetchone()
                     total_users = db.execute("SELECT COUNT(*) as cnt FROM users").fetchone()
                     is_first_user = (has_superuser is None) or (total_users and total_users['cnt'] == 0)
@@ -111,7 +109,6 @@ def register():
                     ph = hp(password)
 
                     if is_first_user:
-                        # Перший зареєстрований користувач автоматично стає Superadmin без очікування схвалення
                         role = 'superuser'
                         user_data = UserModel.create(username, email, ph, role, full_name, phone, is_approved=1)
                         token = generate_jwt(user_data['id'], role)
@@ -122,7 +119,6 @@ def register():
                     else:
                         new_user_id = UserModel.create(username, email, ph, role, full_name, phone, is_approved=0)
                         
-                        # Notify admin on Telegram if configured
                         import os
                         admin_tg = os.environ.get('ADMIN_TELEGRAM_ID', '513546547').strip()
                         if admin_tg:
