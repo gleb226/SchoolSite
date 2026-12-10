@@ -81,7 +81,6 @@ def create_app():
     from app.routes.session_routes import session_bp
     from app.routes.materials import materials_bp
     from app.routes.services import services_bp
-    from app.routes.lunch import lunch_bp
 
     app.register_blueprint(public_bp)
     app.register_blueprint(api_bp, url_prefix='/api')
@@ -94,6 +93,5 @@ def create_app():
     app.register_blueprint(session_bp, url_prefix='/session')
     app.register_blueprint(materials_bp, url_prefix='/materials')
     app.register_blueprint(services_bp, url_prefix='/services')
-    app.register_blueprint(lunch_bp, url_prefix='/lunch')
 
     return app

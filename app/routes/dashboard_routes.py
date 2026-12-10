@@ -292,22 +292,7 @@ def superuser_dashboard():
     ).fetchall()]
 
     from datetime import date
-    from app.routes.lunch import ensure_lunch_token
     today = date.today().isoformat()
-    lunch_token = ensure_lunch_token(user['id'], today)
-    lunch_rec = db.execute(
-        'SELECT used, used_at FROM lunch_tokens WHERE student_id=? AND date=?',
-        (user['id'], today)
-    ).fetchone()
-
-    lunch_stats = {
-        'fed_today': db.execute(
-            'SELECT COUNT(*) as c FROM lunch_tokens WHERE date=? AND used=1', (today,)
-        ).fetchone()['c'],
-        'total_issued': db.execute(
-            'SELECT COUNT(*) as c FROM lunch_tokens WHERE date=?', (today,)
-        ).fetchone()['c'],
-    }
 
     children = [dict(r) for r in db.execute(
         """SELECT u.*, c.name as class_name
@@ -326,10 +311,6 @@ def superuser_dashboard():
         classes=classes,
         recent_grades=recent_grades,
         tests=tests,
-        lunch_token=lunch_token,
-        lunch_used=lunch_rec and lunch_rec['used'],
-        lunch_used_at=lunch_rec['used_at'] if lunch_rec else None,
-        lunch_stats=lunch_stats,
         children=children,
         today=today,
     )

@@ -15,17 +15,13 @@
 
             <div style="background:rgba(16,185,129,0.08);border:1.5px solid #10b981;border-radius:12px;padding:16px;margin-bottom:24px;text-align:left;font-size:13.5px;line-height:1.8;">
                 <strong>{{ icons.icon('sparkles') }} Тепер вам автоматично надходитимуть:</strong><br>
-                {{ icons.icon('utensils') }} QR-код для шкільної столової<br>
                 {{ icons.icon('alert-triangle') }} Сповіщення про відсутність на уроках<br>
                 {{ icons.icon('clipboard') }} Повідомлення про нові тести та завдання<br>
                 {{ icons.icon('file-text') }} Готові електронні довідки від ліцею
             </div>
 
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:15px;">
-                <a href="{{ url_for('lunch.my_qr') }}" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
-                    {{ icons.icon('utensils') }} Мій QR для столової
-                </a>
-                <a href="https://t.me/{{ bot_username }}" target="_blank" class="btn btn-outline" style="display:inline-flex;align-items:center;gap:6px;">
+                <a href="https://t.me/{{ bot_username }}" target="_blank" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
                     {{ icons.icon('message-square') }} Відкрити бота в Telegram
                 </a>
             </div>
@@ -44,7 +40,7 @@
             <div style="margin-bottom:10px;color:var(--primary);">{{ icons.icon('bot', 'icon icon-lg') }}</div>
             <h1 style="font-size:22px;font-weight:800;margin:0 0 6px 0;">Підключити Telegram-бота</h1>
             <p style="color:var(--text-muted);font-size:14px;margin:0;">
-                Отримуйте QR-код на обід, сповіщення про тести та довідки прямо у Telegram.
+                Отримуйте сповіщення про тести, уроки та довідки прямо у Telegram.
             </p>
         </div>
 
@@ -71,7 +67,7 @@
             <p style="color:var(--text-muted);font-size:13px;margin:0 0 12px 0;">
                 1. Відкрийте бота <a href="https://t.me/{{ bot_username }}" target="_blank" style="font-weight:600;">@{{ bot_username }}</a>.<br>
                 2. Натисніть кнопку <strong>«Надіслати номер телефону»</strong> прямо внизу чату Telegram.<br>
-                3. Бот миттєво знайде ваш акаунт за номером і надішле QR-код!
+                3. Бот миттєво знайде ваш акаунт за номером і підключить сповіщення!
             </p>
             <form method="POST" action="{{ url_for('dashboard.link_telegram') }}" style="display:flex;gap:8px;">
                 <input type="text" name="phone" value="{{ phone }}" placeholder="+380XXXXXXXXX" style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);font-size:13.5px;">

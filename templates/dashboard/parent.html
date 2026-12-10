@@ -55,9 +55,9 @@
 <div class="info-box" style="margin-top: 30px;">
     <h3>{{ icons.icon('smartphone') }} Сповіщення у Telegram</h3>
     {% if current_user.telegram_id %}
-    <p style="color:#065f46;">{{ icons.icon('check-circle') }} Telegram підключено. Сповіщення про відсутність дитини та QR для харчування надходять автоматично.</p>
+    <p style="color:#065f46;">{{ icons.icon('check-circle') }} Telegram підключено. Сповіщення про відсутність дитини та нові тести надходять автоматично.</p>
     {% else %}
-    <p>Підключіть Telegram щоб отримувати миттєві сповіщення якщо дитина отримає низьку оцінку, пропустить урок або з'явиться QR для харчування.</p>
+    <p>Підключіть Telegram щоб отримувати миттєві сповіщення якщо дитина отримає низьку оцінку або пропустить урок.</p>
     <a href="{{ url_for('dashboard.link_telegram') }}" class="btn btn-primary" style="margin-top:8px;">
         Підключити Telegram →
     </a>

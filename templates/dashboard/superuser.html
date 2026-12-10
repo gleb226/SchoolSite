@@ -13,11 +13,6 @@
             </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <form method="POST" action="{{ url_for('lunch.test_send_qr') }}" style="display:inline;">
-                <button type="submit" class="btn btn-sm btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
-                    {{ icons.icon('zap') }} Тест QR в Telegram
-                </button>
-            </form>
             <a href="{{ url_for('dashboard.link_telegram') }}" class="btn btn-sm btn-outline"
                style="{% if current_user.telegram_id %}background:#d1fae5;border-color:#10b981;color:#065f46;{% else %}background:#fef3c7;border-color:#f59e0b;color:#92400e;{% endif %}">
                 {% if current_user.telegram_id %}{{ icons.icon('check-circle') }} Telegram підключено{% else %}{{ icons.icon('smartphone') }} Підключити Telegram{% endif %}
@@ -45,10 +40,6 @@
         <div class="card" style="padding:14px;text-align:center;">
             <div style="font-size:26px;font-weight:800;">{{ stats.classes }}</div>
             <div style="font-size:11px;color:var(--text-muted);">Класів</div>
-        </div>
-        <div class="card" style="padding:14px;text-align:center;">
-            <div style="font-size:26px;font-weight:800;color:#10b981;">{{ lunch_stats.fed_today }}</div>
-            <div style="font-size:11px;color:var(--text-muted);">Пообідали сьогодні</div>
         </div>
         <div class="card" style="padding:14px;text-align:center;">
             <div style="font-size:26px;font-weight:800;">{{ stats.tests }}</div>
@@ -86,22 +77,10 @@
                     <a href="{{ url_for('materials.list_materials') }}" class="btn btn-outline btn-sm">{{ icons.icon('book') }} Матеріали</a>
                 </div>
             </div>
-
-            <div style="background:var(--surface-2,#f8fafc);border:1px solid var(--border);border-radius:12px;padding:16px;">
-                <div style="font-weight:700;margin-bottom:10px;font-size:14px;color:#10b981;">
-                    {{ icons.icon('utensils') }} Їдальня
-                </div>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                    <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-outline btn-sm">{{ icons.icon('clipboard') }} Ранкова відмітка обідів</a>
-                    <a href="{{ url_for('lunch.canteen') }}" class="btn btn-outline btn-sm">{{ icons.icon('camera') }} Сканер касира</a>
-                    <a href="{{ url_for('lunch.my_qr') }}" class="btn btn-outline btn-sm">{{ icons.icon('ticket') }} Мій QR-код</a>
-                    <a href="{{ url_for('lunch.report') }}" class="btn btn-outline btn-sm">{{ icons.icon('bar-chart') }} Звіт їдальні</a>
-                </div>
-            </div>
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+    <div style="display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:20px;">
 
         <div class="card" style="padding:18px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -130,32 +109,6 @@
             </div>
             {% else %}
             <p style="color:var(--text-muted);font-size:13px;margin:10px 0;">Немає нерозглянутих заявок. Всі акаунти підтверджено.</p>
-            {% endif %}
-        </div>
-
-        <div class="card" style="padding:18px;text-align:center;">
-            <div style="font-weight:700;margin-bottom:12px;text-align:left;">{{ icons.icon('utensils') }} Мій QR для шкільної їдальні</div>
-            {% if lunch_used %}
-            <div style="padding:14px;background:#d1fae5;border-radius:10px;color:#065f46;font-weight:600;margin:10px 0;">
-                {{ icons.icon('check-circle') }} Сьогоднішній обід уже отримано{% if lunch_used_at %} о {{ lunch_used_at[11:16] }}{% endif %}
-            </div>
-            {% elif lunch_token %}
-            <div style="margin:10px auto;">
-                <img src="{{ url_for('lunch.get_qr_png', student_id=current_user.id) }}"
-                     style="width:130px;height:130px;border:2px solid var(--border);border-radius:10px;"
-                     alt="QR">
-            </div>
-            <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
-                <a href="{{ url_for('lunch.my_qr') }}" class="btn btn-outline btn-sm">Відкрити великий QR →</a>
-                <form method="POST" action="{{ url_for('lunch.test_send_qr') }}" style="display:inline;">
-                    <button type="submit" class="btn btn-sm btn-primary">{{ icons.icon('smartphone') }} Скинути в Telegram</button>
-                </form>
-            </div>
-            {% else %}
-            <p style="color:var(--text-muted);font-size:13px;margin:12px 0;">
-                QR-код активується після ранкової відмітки класу.
-            </p>
-            <a href="{{ url_for('lunch.morning_roll') }}" class="btn btn-outline btn-sm">Зробити відмітку →</a>
             {% endif %}
         </div>
     </div>

@@ -122,7 +122,7 @@
 {% if not current_user.telegram_id %}
 <div class="dashboard-section info-box" style="margin-top: 30px;">
     <h3>{{ icons.icon('smartphone') }} Підключити Telegram-сповіщення</h3>
-    <p>Отримуйте QR для харчування, оцінки та оголошення прямо в Telegram.</p>
+    <p>Отримуйте сповіщення про тести, оцінки та оголошення прямо в Telegram.</p>
     <a href="{{ url_for('dashboard.link_telegram') }}" class="btn btn-primary">
         Підключити Telegram →
     </a>
@@ -130,7 +130,7 @@
 {% else %}
 <div class="dashboard-section info-box" style="margin-top: 30px;border-color:#10b981;">
     <h3 style="color:#065f46;">{{ icons.icon('check-circle') }} Telegram підключено</h3>
-    <p>Сповіщення та QR для харчування надходять автоматично.</p>
+    <p>Сповіщення про тести, оцінки та оголошення надходять автоматично.</p>
 </div>
 {% endif %}
 {% endblock %}
