@@ -9,9 +9,12 @@
 <script src="https://cdn.jsdelivr.net/npm/turndown@7.2.0/dist/turndown.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
 <style>
 .mat-studio {
-    max-width: 1020px;
+    max-width: 1040px;
     margin: 0 auto;
 }
 .mat-header {
@@ -20,7 +23,7 @@
     align-items: center;
     gap: 14px;
     flex-wrap: wrap;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 .mat-header h1 {
     font-size: 26px;
@@ -29,67 +32,37 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    color: var(--text-main);
 }
-.mat-step-card {
+.mat-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     padding: 22px 24px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     box-shadow: var(--shadow-sm);
-}
-.mat-step-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-}
-.mat-step-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text-main);
-    margin: 0;
-}
-.mat-step-num {
-    width: 26px;
-    height: 26px;
-    border-radius: 8px;
-    background: var(--primary-light);
-    color: var(--primary);
-    border: 1px solid #a7f3d0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 800;
 }
 .mat-meta-grid {
     display: grid;
-    grid-template-columns: 2fr 1.2fr 0.8fr 1fr;
+    grid-template-columns: 2fr 1.2fr 0.7fr 1fr;
     gap: 14px;
 }
-@media (max-width: 820px) {
+@media (max-width: 860px) {
     .mat-meta-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 520px) {
+@media (max-width: 540px) {
     .mat-meta-grid { grid-template-columns: 1fr; }
 }
-.mat-step-card .form-group label {
+.mat-studio .form-group label {
+    display: block;
     font-size: 13px;
     font-weight: 600;
     color: var(--text-muted);
     margin-bottom: 6px;
 }
-.mat-step-card input[type="text"],
-.mat-step-card select,
-.mat-step-card textarea {
+.mat-studio input[type="text"],
+.mat-studio select,
+.mat-studio textarea {
     min-height: 42px;
     font-size: 14px;
     border-radius: var(--radius);
@@ -98,56 +71,56 @@
     color: var(--text-main);
     padding: 8px 12px;
     width: 100%;
+    transition: border-color .15s ease, box-shadow .15s ease;
 }
-.mat-step-card input[type="text"]:focus,
-.mat-step-card select:focus,
-.mat-step-card textarea:focus {
+.mat-studio input[type="text"]:focus,
+.mat-studio select:focus,
+.mat-studio textarea:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.12);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.14);
 }
 
-.ai-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--primary);
-    border-radius: var(--radius-lg);
-    padding: 20px 24px;
-    margin-bottom: 20px;
-    box-shadow: var(--shadow-sm);
-}
-.ai-section-tabs {
+.studio-nav {
     display: flex;
     gap: 8px;
-    margin-bottom: 16px;
     flex-wrap: wrap;
+    padding: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 18px;
 }
-.ai-tab {
+.studio-tab {
+    flex: 1;
+    min-width: 150px;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 8px 15px;
-    border: 1.5px solid var(--border-strong);
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
     border-radius: var(--radius);
-    background: var(--surface-2);
-    color: var(--text-main);
+    background: transparent;
+    color: var(--text-muted);
     font-weight: 600;
     font-size: 13.5px;
     cursor: pointer;
     transition: all .15s ease;
 }
-.ai-tab:hover {
-    border-color: var(--primary);
+.studio-tab:hover {
     color: var(--primary);
-    background: var(--primary-light);
+    background: var(--surface);
 }
-.ai-tab.active {
+.studio-tab.active {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
 }
-.ai-section { display: none; }
-.ai-section.active { display: block; }
+
+.studio-pane { display: none; }
+.studio-pane.active { display: block; }
 
 .ai-toggle-pill {
     display: inline-flex;
@@ -241,7 +214,6 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    transition: background .15s ease, color .15s ease;
 }
 .ql-toolbar.ql-snow button:hover,
 .ql-toolbar.ql-snow button.ql-active {
@@ -261,6 +233,7 @@
     border-radius: 6px !important;
     padding: 3px 8px !important;
     background: var(--surface);
+    color: var(--text-main);
     font-weight: 600;
     font-size: 13px;
 }
@@ -280,16 +253,20 @@
     font-size: 16px;
     color: var(--text-main);
 }
+.ql-editor.ql-blank::before {
+    color: var(--text-subtle);
+    font-style: normal;
+}
 .ql-editor h1 {
     font-size: 26px;
-    color: var(--primary-dark);
+    color: var(--primary);
     border-bottom: 2px solid var(--border);
     padding-bottom: 6px;
     margin: 18px 0 10px;
 }
 .ql-editor h2 {
     font-size: 21px;
-    color: var(--primary);
+    color: var(--primary-hover);
     margin: 16px 0 8px;
 }
 .ql-editor h3 {
@@ -301,7 +278,7 @@
     border-left: 4px solid var(--primary);
     padding: 8px 14px;
     background: var(--primary-light);
-    color: var(--primary-dark);
+    color: var(--text-main);
     border-radius: 0 6px 6px 0;
 }
 .ql-editor img {
@@ -321,6 +298,7 @@
     min-height: 480px;
     line-height: 1.8;
     font-size: 16px;
+    color: var(--text-main);
 }
 .mat-live-preview h1 { font-size: 26px; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 8px; margin: 20px 0 12px; }
 .mat-live-preview h2 { font-size: 21px; color: var(--primary-hover); margin: 18px 0 8px; }
@@ -363,7 +341,7 @@
     display: inline-block;
     padding: 2px 7px;
     background: var(--primary-light);
-    border: 1px solid #a7f3d0;
+    border: 1px solid var(--border-strong);
     border-radius: 5px;
     vertical-align: middle;
     cursor: default;
@@ -377,10 +355,11 @@
     padding: 10px;
     border-radius: 8px;
 }
+
 .ocr-drop-zone {
     border: 2px dashed var(--border-strong);
     border-radius: 10px;
-    padding: 26px;
+    padding: 34px 20px;
     text-align: center;
     cursor: pointer;
     background: var(--surface-2);
@@ -390,7 +369,7 @@
     border-color: var(--primary);
     background: var(--primary-light);
 }
-.ocr-preview img { max-height: 180px; border-radius: 8px; margin-top: 10px; border: 1px solid var(--border); }
+.ocr-preview img { max-height: 200px; border-radius: 8px; margin-top: 12px; border: 1px solid var(--border); }
 
 .mat-publish-bar {
     display: flex;
@@ -400,46 +379,73 @@
     flex-wrap: wrap;
     padding-top: 18px;
     border-top: 1px solid var(--border);
-    margin-top: 20px;
-}
-html[data-theme="dark"] .mat-step-num,
-html[data-theme="dark"] .ql-formula {
-    border-color: #1e3b2f;
-}
-html[data-theme="dark"] .ql-editor blockquote {
-    color: #a7f3d0;
-}
-html[data-theme="dark"] .ql-editor h1 {
-    color: #6ee7b7;
+    margin-top: 18px;
 }
 </style>
-{% endblock %}
 
-{% block content %}
 <div class="mat-studio">
     <div class="mat-header">
-        <div>
-            <h1>{{ icons.icon('book-open') }} {% if mat %}Редагування матеріалу{% else %}Новий навчальний матеріал{% endif %}</h1>
-        </div>
+        <h1>{{ icons.icon('book-open') }} {% if mat %}Редагування матеріалу{% else %}Новий навчальний матеріал{% endif %}</h1>
         <a href="{{ url_for('materials.list_materials') }}" class="btn btn-outline btn-sm">← До бібліотеки матеріалів</a>
     </div>
 
-    <div class="ai-panel">
-        <div class="mat-step-head" style="margin-bottom:14px;">
-            <h3 class="mat-step-title">
-                <span class="mat-step-num">{{ icons.icon('sparkles') }}</span>
-                AI-помічник для вчителя
+    <form method="POST" id="mat-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="mat-card">
+            <div class="mat-meta-grid">
+                <div class="form-group" style="margin:0;">
+                    <label for="title">Назва матеріалу *:</label>
+                    <input type="text" id="title" name="title" required
+                           value="{{ mat.title if mat else '' }}"
+                           placeholder="Наприклад: Конспект: Квадратні рівняння">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label for="subject">Предмет:</label>
+                    <select id="subject" name="subject">
+                        <option value="">-- оберіть --</option>
+                        {% for s in subjects %}
+                        <option value="{{ s.name }}" {% if mat and mat.subject == s.name %}selected{% endif %}>{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label for="class_level">Клас:</label>
+                    <input type="text" id="class_level" name="class_level"
+                           value="{{ mat.class_level if mat else '' }}"
+                           placeholder="8">
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label for="class_id">Доступ для класу:</label>
+                    <select id="class_id" name="class_id">
+                        <option value="">-- всі класи --</option>
+                        {% for c in classes %}
+                        <option value="{{ c.id }}" {% if mat and mat.class_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="studio-nav" role="tablist">
+            <button type="button" class="studio-tab active" data-pane="pane-editor">
+                {{ icons.icon('edit') }} Візуальний редактор
+            </button>
+            <button type="button" class="studio-tab" data-pane="pane-ai">
+                {{ icons.icon('sparkles') }} Згенерувати через AI
+            </button>
+            <button type="button" class="studio-tab" data-pane="pane-format">
+                {{ icons.icon('file-text') }} Форматувати текст
+            </button>
+            <button type="button" class="studio-tab" data-pane="pane-ocr">
+                {{ icons.icon('camera') }} Розпізнати з фото
+            </button>
+        </div>
+
+        <div class="mat-card studio-pane" id="pane-ai">
+            <h3 style="margin:0 0 14px;font-size:17px;font-weight:700;color:var(--text-main);">
+                {{ icons.icon('sparkles') }} AI-генератор навчального матеріалу
             </h3>
-            <span style="font-size:12.5px;color:var(--text-muted);">Швидка генерація, форматування або розпізнавання конспекту</span>
-        </div>
-
-        <div class="ai-section-tabs">
-            <button type="button" class="ai-tab active" data-tab="generate">{{ icons.icon('sparkles') }} Генератор теми</button>
-            <button type="button" class="ai-tab" data-tab="format">{{ icons.icon('edit') }} Форматувати текст</button>
-            <button type="button" class="ai-tab" data-tab="ocr">{{ icons.icon('camera') }} Розпізнати фото / рукопис</button>
-        </div>
-
-        <div class="ai-section active" id="tab-generate">
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px;">
                 <div class="form-group" style="margin:0;">
                     <label>Предмет:</label>
@@ -474,13 +480,13 @@ html[data-theme="dark"] .ql-editor h1 {
                     </select>
                 </div>
             </div>
-            <div class="form-group" style="margin-bottom:14px;">
+            <div class="form-group" style="margin-bottom:16px;">
                 <label>Тема / запит для AI:</label>
                 <input type="text" id="ai-topic" placeholder="Наприклад: Квадратні рівняння та теорема Вієта">
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
                 <button type="button" id="btn-ai-gen" class="btn btn-primary">
-                    {{ icons.icon('sparkles') }} Згенерувати через AI
+                    {{ icons.icon('sparkles') }} Згенерувати та відкрити в редакторі
                 </button>
                 <label class="ai-toggle-pill" title="Згенерувати наочну навчальну схему та ілюстрацію">
                     <input type="checkbox" id="ai-mat-gen-images">
@@ -490,12 +496,15 @@ html[data-theme="dark"] .ql-editor h1 {
             </div>
         </div>
 
-        <div class="ai-section" id="tab-format">
-            <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px;">
-                Вставте будь-який текст (з Word, сайту чи нотаток) — AI структурує його в готовий конспект із заголовками, списками й формулами.
+        <div class="mat-card studio-pane" id="pane-format">
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;color:var(--text-main);">
+                {{ icons.icon('file-text') }} Автоматичне форматування тексту
+            </h3>
+            <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">
+                Вставте текст із Word, нотаток чи сайту — AI структурує його в заголовки, списки та формули і перенесе в редактор.
             </p>
-            <textarea id="raw-paste" rows="5" placeholder="Вставте сирий текст сюди..." style="resize:vertical;"></textarea>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <textarea id="raw-paste" rows="7" placeholder="Вставте сирий текст сюди..." style="resize:vertical;"></textarea>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
                 <button type="button" id="btn-format" class="btn btn-primary">
                     {{ icons.icon('edit') }} Відформатувати в редактор
                 </button>
@@ -503,9 +512,12 @@ html[data-theme="dark"] .ql-editor h1 {
             </div>
         </div>
 
-        <div class="ai-section" id="tab-ocr">
-            <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:10px;">
-                Завантажте фото зошита або друкованої сторінки — AI розпізнає текст і формули прямо в редактор.
+        <div class="mat-card studio-pane" id="pane-ocr">
+            <h3 style="margin:0 0 8px;font-size:17px;font-weight:700;color:var(--text-main);">
+                {{ icons.icon('camera') }} Розпізнавання тексту та формул з фото
+            </h3>
+            <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:12px;">
+                Завантажте фото конспекту або сторінки підручника — AI розпізнає вміст і вставить у редактор.
             </p>
             <div class="ocr-drop-zone" id="ocr-drop" onclick="document.getElementById('ocr-file').click()">
                 <div style="font-weight:700;color:var(--primary);margin-bottom:4px;">{{ icons.icon('camera') }} Натисніть або перетягніть фото сюди</div>
@@ -513,84 +525,29 @@ html[data-theme="dark"] .ql-editor h1 {
                 <input type="file" id="ocr-file" accept="image/*" style="display:none;">
                 <div class="ocr-preview" id="ocr-preview"></div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
                 <button type="button" id="btn-ocr" class="btn btn-primary" disabled>
-                    {{ icons.icon('check') }} Розпізнати та вставити
+                    {{ icons.icon('check') }} Розпізнати та вставити в редактор
                 </button>
                 <span id="ocr-status" style="font-size:13.5px;font-weight:600;color:var(--text-muted);"></span>
             </div>
         </div>
-    </div>
 
-    <form method="POST" id="mat-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-        <div class="mat-step-card">
-            <div class="mat-step-head">
-                <h3 class="mat-step-title">
-                    <span class="mat-step-num">1</span>
-                    Основна інформація
-                </h3>
-            </div>
-            <div class="mat-meta-grid">
-                <div class="form-group" style="margin:0;">
-                    <label for="title">Назва матеріалу *:</label>
-                    <input type="text" id="title" name="title" required
-                           value="{{ mat.title if mat else '' }}"
-                           placeholder="Наприклад: Конспект: Тригонометричні функції">
-                </div>
-                <div class="form-group" style="margin:0;">
-                    <label for="subject">Предмет:</label>
-                    <select id="subject" name="subject">
-                        <option value="">-- оберіть --</option>
-                        {% for s in subjects %}
-                        <option value="{{ s.name }}" {% if mat and mat.subject == s.name %}selected{% endif %}>{{ s.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="form-group" style="margin:0;">
-                    <label for="class_level">Клас:</label>
-                    <input type="text" id="class_level" name="class_level"
-                           value="{{ mat.class_level if mat else '' }}"
-                           placeholder="8">
-                </div>
-                <div class="form-group" style="margin:0;">
-                    <label for="class_id">Доступ для класу:</label>
-                    <select id="class_id" name="class_id">
-                        <option value="">-- всі класи --</option>
-                        {% for c in classes %}
-                        <option value="{{ c.id }}" {% if mat and mat.class_id == c.id %}selected{% endif %}>{{ c.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
-        </div>
-
-        <div class="mat-step-card">
-            <div class="mat-step-head">
-                <h3 class="mat-step-title">
-                    <span class="mat-step-num">2</span>
-                    Візуальний редактор матеріалу
-                </h3>
+        <div class="mat-card studio-pane active" id="pane-editor">
+            <div class="editor-tools-bar">
                 <div class="editor-mode-switch">
                     <button type="button" class="editor-mode-btn active" id="mode-wysiwyg">{{ icons.icon('edit') }} Редактор</button>
                     <button type="button" class="editor-mode-btn" id="mode-preview">{{ icons.icon('book-open') }} Як бачить учень</button>
                 </div>
-            </div>
-
-            <div class="editor-tools-bar" id="editor-tools-bar">
-                <span style="font-size:13px;color:var(--text-muted);">
-                    Форматуйте текст як у Word (заголовки, жирний, списки, фото) — система автоматично збереже чистий Markdown.
-                </span>
-                <div class="editor-quick-actions">
+                <div class="editor-quick-actions" id="editor-quick-actions">
                     <button type="button" id="btn-insert-photo" class="btn btn-sm btn-outline">
-                        {{ icons.icon('camera') }} Додати фото
+                        {{ icons.icon('camera') }} Фото
                     </button>
                     <button type="button" id="btn-insert-table" class="btn btn-sm btn-outline">
                         {{ icons.icon('clipboard') }} Таблиця
                     </button>
                     <button type="button" id="btn-insert-formula" class="btn btn-sm btn-outline" style="border-color:var(--primary);color:var(--primary);background:var(--primary-light);">
-                        {{ icons.icon('sparkles') }} Вставити формулу
+                        {{ icons.icon('sparkles') }} Формула
                     </button>
                 </div>
             </div>
@@ -632,13 +589,17 @@ function escapeHtml(str) {
         .replace(/"/g, '&quot;');
 }
 
-document.querySelectorAll('.ai-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        document.querySelectorAll('.ai-tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.ai-section').forEach(s => s.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+function switchStudioPane(paneId) {
+    document.querySelectorAll('.studio-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.pane === paneId);
     });
+    document.querySelectorAll('.studio-pane').forEach(p => {
+        p.classList.toggle('active', p.id === paneId);
+    });
+}
+
+document.querySelectorAll('.studio-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchStudioPane(tab.dataset.pane));
 });
 
 const BlockEmbed = Quill.import('blots/block/embed');
@@ -723,7 +684,7 @@ let quillLastRange = null;
 
 const quill = new Quill('#editor-container', {
     theme: 'snow',
-    placeholder: 'Почніть писати конспект або згенеруйте його через AI-помічник вище...',
+    placeholder: 'Пишіть як у Word — форматуйте заголовки, списки, додавайте фото й формули...',
     modules: {
         toolbar: {
             container: [
@@ -857,13 +818,13 @@ const modeWysiwygBtn = document.getElementById('mode-wysiwyg');
 const modePreviewBtn = document.getElementById('mode-preview');
 const editorWrapper = document.getElementById('editor-wrapper');
 const previewBox = document.getElementById('mat-live-preview');
-const toolsBar = document.getElementById('editor-tools-bar');
+const quickActions = document.getElementById('editor-quick-actions');
 
 modeWysiwygBtn.addEventListener('click', () => {
     modeWysiwygBtn.classList.add('active');
     modePreviewBtn.classList.remove('active');
     editorWrapper.style.display = '';
-    toolsBar.style.display = '';
+    quickActions.style.display = 'flex';
     previewBox.style.display = 'none';
 });
 
@@ -882,7 +843,7 @@ modePreviewBtn.addEventListener('click', () => {
         });
     }
     editorWrapper.style.display = 'none';
-    toolsBar.style.display = 'none';
+    quickActions.style.display = 'none';
     previewBox.style.display = 'block';
 });
 
@@ -927,8 +888,9 @@ document.getElementById('btn-ai-gen').addEventListener('click', async () => {
             document.getElementById('class_level').value = cls;
         }
 
-        status.textContent = 'Згенеровано успішно!';
+        status.textContent = 'Готово!';
         status.style.color = '#15803d';
+        switchStudioPane('pane-editor');
     } catch(e) {
         status.textContent = 'Помилка: ' + e.message;
         status.style.color = '#b91c1c';
@@ -959,6 +921,7 @@ document.getElementById('btn-format').addEventListener('click', async () => {
         document.getElementById('raw-paste').value = '';
         status.textContent = 'Вставлено в редактор!';
         status.style.color = '#15803d';
+        switchStudioPane('pane-editor');
     } catch(e) {
         status.textContent = 'Помилка: ' + e.message;
         status.style.color = '#b91c1c';
@@ -1014,6 +977,7 @@ document.getElementById('btn-ocr').addEventListener('click', async () => {
         insertMd(data.content);
         status.textContent = 'Вставлено в редактор!';
         status.style.color = '#15803d';
+        switchStudioPane('pane-editor');
     } catch(e) {
         status.textContent = 'Помилка: ' + e.message;
         status.style.color = '#b91c1c';

@@ -110,6 +110,37 @@ async function loadPage(urlStr, pushHistory) {
             return;
         }
 
+        const loadedScriptSrcs = new Set(
+            Array.from(document.head.querySelectorAll('script[src]')).map(s => s.src)
+        );
+        const newHeadScripts = Array.from(newDoc.head.querySelectorAll('script[src]'));
+        if (newHeadScripts.some(s => !loadedScriptSrcs.has(s.src))) {
+            window.location.href = urlStr;
+            return;
+        }
+
+        document.head.querySelectorAll('[data-spa-head="1"]').forEach(el => el.remove());
+        const existingLinks = new Set(
+            Array.from(document.head.querySelectorAll('link[rel="stylesheet"]')).map(l => l.href)
+        );
+        Array.from(newDoc.head.querySelectorAll('link[rel="stylesheet"], style')).forEach(el => {
+            if (el.tagName === 'LINK') {
+                if (!existingLinks.has(el.href)) {
+                    const clone = el.cloneNode(true);
+                    clone.setAttribute('data-spa-head', '1');
+                    document.head.appendChild(clone);
+                }
+            } else {
+                const text = el.textContent || '';
+                if (!text.includes('html[data-theme="dark"]')) {
+                    const clone = document.createElement('style');
+                    clone.setAttribute('data-spa-head', '1');
+                    clone.textContent = text;
+                    document.head.appendChild(clone);
+                }
+            }
+        });
+
         if (newDoc.title) {
             document.title = newDoc.title;
         }
